@@ -1080,7 +1080,7 @@ function ringHTML(total,remaining,color,countdown=false){
 
 function navTo(t){
   // Toccare di nuovo Train quando ci sei già riporta al catalogo
-  if(t==='train'&&state.tab==='train'){ state.trainSubTab=null; }
+  if(t==='train'){ state.trainView='catalog'; if(state.tab==='train') state.trainSubTab=null; }
   switchTab(t);
 }
 function navHTML(active){
@@ -10208,18 +10208,21 @@ function renderTrain(){
     return "";
   }
   function progCard(p){
-    var c=CATS[p.cat].color, last=lastOf(p.id);
-    return '<button onclick="'+(p.go?p.go:'state.trainSubTab=\''+p.id+'\';render();window.scrollTo(0,0)')+'" class="bento-card w-full flex items-center gap-3.5 px-4 py-3.5 mb-2.5 text-left active:scale-[0.99] transition-transform" style="min-height:74px">'+
-      '<span class="text-xl w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style="background:'+c+'1a;border:1px solid '+c+'33">'+p.icon+'</span>'+
-      '<div class="flex-1 min-w-0"><p class="font-headline text-base leading-tight" style="color:#e1e2e7;font-weight:600">'+p.name+'</p>'+
-        '<p class="font-label text-[12px] text-gray-400 mt-0.5 leading-snug">'+p.desc+'</p></div>'+
-      '<div class="text-right flex-shrink-0">'+(metaOf(p.id)?'<p class="font-label text-[11px]" style="color:'+c+'">'+metaOf(p.id)+'</p>':'')+
-        (last?'<p class="font-label text-[11px] text-gray-500">'+last+'</p>':'')+'</div>'+
-      '<span class="material-symbols-outlined text-gray-500 text-lg flex-shrink-0">chevron_right</span>'+
+    var c=CATS[p.cat].color, last=lastOf(p.id), m=metaOf(p.id);
+    return '<button onclick="'+(p.go?p.go:'state.trainSubTab=\''+p.id+'\';render();window.scrollTo(0,0)')+'" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97] transition-transform" style="min-height:132px;background:radial-gradient(circle at 85% 15%, '+c+'1f, rgba(14,17,24,0.94) 68%)">'+
+      '<div class="flex items-start justify-between gap-2 w-full mb-2.5">'+
+        '<span class="w-10 h-10 rounded-2xl flex items-center justify-center text-xl flex-shrink-0" style="background:'+c+'1f;border:1px solid '+c+'40">'+p.icon+'</span>'+
+        (m?'<span class="font-label text-[10px] px-2 py-0.5 truncate" style="border-radius:99px;background:rgba(255,255,255,0.06);color:'+c+';border:1px solid '+c+'33">'+m+'</span>':'')+
+      '</div>'+
+      '<div class="w-full">'+
+        '<p class="font-headline text-sm leading-tight truncate" style="color:#f1f5f9;font-weight:700">'+p.name+'</p>'+
+        '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+p.desc+'</p>'+
+        (last?'<p class="font-label text-[10px] text-gray-500 mt-1.5">Ultima · '+last+'</p>':'')+
+      '</div>'+
     '</button>';
   }
   function trainRootHTML(){
-    var view=state.trainView||(macroLoad()?'plan':'catalog');
+    var view=state.trainView||'catalog';
     function sb(id,label){ var on=view===id; return '<button onclick="state.trainView=\''+id+'\';render()" class="flex-1 py-2 font-label text-[13px] active:scale-95 transition-all" style="border-radius:99px;font-weight:'+(on?700:500)+';'+(on?'background:#c8f169;color:#0A0E14':'color:#9aa3b2')+'">'+label+'</button>'; }
     return '<div class="flex items-center justify-between mb-4"><h1 class="font-headline text-3xl leading-none" style="font-weight:700">Allenamenti</h1>'+
         '<button onclick="openSmartBuilder()" class="flex items-center gap-1.5 px-3 py-1.5 font-label text-[12px] active:scale-95" style="border-radius:99px;background:rgba(167,139,250,0.14);border:1px solid rgba(167,139,250,0.35);color:#a78bfa"><span class="material-symbols-outlined" style="font-size:15px">auto_awesome</span>Mix AI</button></div>'+
@@ -10234,21 +10237,25 @@ function renderTrain(){
     }).join('');
     var quickHero=f==='all'?(
       '<div class="grid grid-cols-3 gap-2 mb-5">'+
-        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="p-3 text-left active:scale-95" style="border-radius:18px;background:linear-gradient(145deg,rgba(34,197,94,0.16),#131B27);border:1px solid rgba(34,197,94,0.28)"><span class="text-xl block mb-1">🎥</span><p class="font-headline text-xs leading-tight">Video Coach</p><p class="font-label text-[11px] text-gray-400">Follow along</p></button>'+
-        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="p-3 text-left active:scale-95" style="border-radius:18px;background:linear-gradient(145deg,rgba(200,241,105,0.16),#131B27);border:1px solid rgba(200,241,105,0.28)"><span class="text-xl block mb-1">🔔</span><p class="font-headline text-xs leading-tight">Kettlebell</p><p class="font-label text-[11px] text-gray-400">A·B·C & Flow</p></button>'+
-        '<button onclick="openSmartBuilder()" class="p-3 text-left active:scale-95" style="border-radius:18px;background:linear-gradient(145deg,rgba(167,139,250,0.18),#131B27);border:1px solid rgba(167,139,250,0.32)"><span class="text-xl block mb-1">✨</span><p class="font-headline text-xs leading-tight">Mix AI</p><p class="font-label text-[11px] text-gray-400">Crea piano</p></button>'+
+        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card p-3 text-left active:scale-95" style="border-radius:18px;background:radial-gradient(circle at 80% 15%,rgba(34,197,94,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(34,197,94,0.3)"><span class="text-xl block mb-1">🎥</span><p class="font-headline text-xs leading-tight" style="font-weight:700">Video Coach</p><p class="font-label text-[11px] text-gray-400">Drive & YT</p></button>'+
+        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="bento-card p-3 text-left active:scale-95" style="border-radius:18px;background:radial-gradient(circle at 80% 15%,rgba(200,241,105,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(200,241,105,0.3)"><span class="text-xl block mb-1">🔔</span><p class="font-headline text-xs leading-tight" style="font-weight:700">Kettlebell</p><p class="font-label text-[11px] text-gray-400">A·B·C & Flow</p></button>'+
+        '<button onclick="openSmartBuilder()" class="bento-card p-3 text-left active:scale-95" style="border-radius:18px;background:radial-gradient(circle at 80% 15%,rgba(167,139,250,0.24),rgba(14,17,24,0.94) 70%);border-color:rgba(167,139,250,0.34)"><span class="text-xl block mb-1">✨</span><p class="font-headline text-xs leading-tight" style="font-weight:700">Mix AI</p><p class="font-label text-[11px] text-gray-400">Crea piano</p></button>'+
       '</div>'):'';
-    var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Train</h1>')+
+    var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Allenamenti</h1>')+
       '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+chips+'</div>'+quickHero;
     Object.keys(CATS).forEach(function(k){
       if(f!=="all"&&f!==k) return;
       var list=PROGS.filter(function(p){return p.cat===k&&!forgeOff(p.id)&&!(p.id==='daily'&&forgeDailyAllOff());});
       if(!list.length) return;
       var closed=(f==="all")&&secCollapsed('cat_'+k, false);
-      out+='<button onclick="toggleSec(\'cat_'+k+'\',false)" class="w-full flex items-center justify-between px-3 py-2.5 mb-2 mt-1 active:scale-[0.99]" style="border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">'+
-        '<span class="font-label text-[12px] uppercase tracking-widest font-semibold" style="color:'+CATS[k].color+'">'+CATS[k].label+' · '+list.length+'</span>'+
-        '<span class="material-symbols-outlined text-gray-400 text-lg" style="transition:transform .2s;transform:'+(closed?'rotate(-90deg)':'rotate(0deg)')+'">expand_more</span></button>'+
-        (closed?'':list.map(progCard).join('')+'<div class="mb-3"></div>');
+      out+='<div class="mb-4">'+
+        '<button onclick="toggleSec(\'cat_'+k+'\',false)" class="w-full flex items-center justify-between px-3.5 py-2.5 mb-2.5 active:scale-[0.99]" style="border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">'+
+          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:'+CATS[k].color+'"></span>'+
+          '<span class="font-label text-[12px] uppercase tracking-widest font-semibold" style="color:'+CATS[k].color+'">'+CATS[k].label+'</span>'+
+          '<span class="font-label text-[11px] text-gray-400">· '+list.length+'</span></div>'+
+          '<span class="material-symbols-outlined text-gray-400 text-lg" style="transition:transform .2s;transform:'+(closed?'rotate(-90deg)':'rotate(0deg)')+'">expand_more</span></button>'+
+        (closed?'':'<div class="grid grid-cols-2 gap-2.5">'+list.map(progCard).join('')+'</div>')+
+      '</div>';
     });
     var nOffP=PROGS.filter(function(p){return forgeOff(p.id);}).length;
     if(nOffP) out+='<button onclick="switchTab(\'settings\')" class="w-full flex items-center justify-center gap-1.5 font-label text-[12px] text-gray-500 active:scale-95" style="min-height:44px;border:1px dashed rgba(255,255,255,0.14)">'+
@@ -14334,8 +14341,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.5";
+var APP_VERSION = "v2.6";
 var APP_CHANGELOG = [
+  {v:"v2.6", data:"26/12/2026", items:[
+    "Allenamenti ora apre sempre la scheda generale (Catalogo) invece del Macrociclo",
+    "Scheda pacchetti completamente ridisegnata in griglia Bento Glass OLED a 2 colonne con badge conteggio, icone colorate e gruppi compattabili"
+  ]},
   {v:"v2.5", data:"26/12/2026", items:[
     "Nuova icona app FORGE v2: monogramma F geometrico in gradiente lime-ciano su nero OLED",
     "Menu compattabili (accordion): ora puoi espandere e chiudere le categorie in Allenamenti, tutte le sezioni in Profilo e il Backup in Progressi (con memoria persistente)"
