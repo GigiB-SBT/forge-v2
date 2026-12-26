@@ -31,7 +31,7 @@ var FORGE_THEME=(function(){
 
 // Mappe esplicite dei colori chiave
 var FT_DARK={
-  "#090c0f":"#0a0e14","#080c0f":"#0a0e14","#0d0d0f":"#0b0f16","#0c1017":"#111823","#0b0e12":"#0c111a",
+  "#090c0f":"#000000","#080c0f":"#000000","#0d0d0f":"#000000","#0c1017":"#0c1017","#0b0e12":"#06080c",
   "#0f1419":"#131b27","#10161d":"#121a26","#11161d":"#141c29","#131a22":"#162030","#191c1f":"#172030",
   "#1d2023":"#1a2333","#272a2e":"#212c3f","#323538":"#2a3446","#1e2a35":"#1b2638","#5a4136":"#3a4a63",
   "#ffb693":"#c8f169","#50dad1":"#6cc5f0","#00aba2":"#3a9fd6","#43a047":"#a78bfa","#e9c176":"#f5b971","#7dd3fc":"#93c5fd"
@@ -111,7 +111,7 @@ function themeHTML(s){
 
 // Applicazione immediata: niente lampo del tema sbagliato all'avvio
 try{ document.documentElement.classList.add('theme-'+FORGE_THEME);
-  document.documentElement.style.background=FORGE_THEME==='light'?'#f4f1ea':'#0a0e14'; }catch(e){}
+  document.documentElement.style.background=FORGE_THEME==='light'?'#f4f1ea':'#000000'; }catch(e){}
 
 // Intercetto i punti in cui l'app scrive HTML e colori: così ogni schermata segue il tema
 (function(){
@@ -230,7 +230,10 @@ try{ if(FORGE_THEME_PREF==='auto'&&window.matchMedia) matchMedia('(prefers-color
   .glow-bp   { background: radial-gradient(circle, rgba(255, 180, 171, 0.15) 0%, transparent 70%); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   /* App shell */
-  body { min-height: 100dvh; font-family: 'DM Sans', sans-serif; background-image: radial-gradient(ellipse 90% 35% at 50% 0%, rgba(200,241,105,0.06), transparent 70%); }
+  html.theme-dark, html.theme-dark body { background-color: #000000 !important; }
+  body { min-height: 100dvh; font-family: 'DM Sans', sans-serif; background-image: radial-gradient(ellipse 85% 32% at 50% 0%, rgba(56,189,248,0.08), transparent 70%); }
+  .bento-card { background: linear-gradient(155deg, rgba(255,255,255,0.065), rgba(14,17,24,0.94)); border: 1px solid rgba(255,255,255,0.11); border-radius: 22px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .bento-glass-pill { background: rgba(18,22,30,0.68); border: 1px solid rgba(255,255,255,0.14); border-radius: 99px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
   #app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
   .screen { display: flex; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 96px; animation: forgeFade .18s ease-out; }
   @keyframes forgeFade { from { opacity: 0.7; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
@@ -1081,17 +1084,17 @@ function navHTML(active){
   var parent={axe:'train',extra:'train',plan:'train',programs:'train',health:'log',morning:'home','ai-plan':'home','smart-builder':'home',awards:'home',challenge:'home'};
   active=parent[active]||active;
   const tabs=[
-    {id:"home",     icon:"calendar_today", label:"Oggi"},
-    {id:"train",    icon:"fitness_center", label:"Train"},
-    {id:"log",      icon:"receipt_long",   label:"Log"},
-    {id:"settings", icon:"person",         label:"Set"},
+    {id:"home",     icon:"home",           label:"Oggi"},
+    {id:"train",    icon:"fitness_center", label:"Allenamenti"},
+    {id:"log",      icon:"bar_chart",      label:"Progressi"},
+    {id:"settings", icon:"person",         label:"Profilo"},
   ];
   return `<nav class="fixed z-50 flex justify-around items-center px-2"
-    style="left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:456px;border-radius:28px;border:1px solid rgba(255,255,255,0.1);padding:6px 8px;background:rgba(16,23,34,0.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 32px rgba(0,0,0,0.45)">
+    style="left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:456px;border-radius:30px;border:1px solid rgba(255,255,255,0.13);padding:6px 8px;background:rgba(18,22,30,0.82);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 16px 36px rgba(0,0,0,0.65)">
     ${tabs.map(t=>{var on=active===t.id; return `<button onclick="navTo('${t.id}')"
-      class="flex-1 flex flex-col items-center justify-center active:scale-95 transition-all" style="min-height:48px;border-radius:22px;background:${on?'rgba(200,241,105,0.14)':'transparent'};color:${on?'#c8f169':'#8a95a8'}">
+      class="flex-1 flex flex-col items-center justify-center active:scale-95 transition-all" style="min-height:48px;border-radius:22px;background:${on?'rgba(56,189,248,0.14)':'transparent'};color:${on?'#38bdf8':'#8a95a8'}">
       <span class="material-symbols-outlined leading-none" style="font-size:21px;${on?"font-variation-settings:'FILL' 1":""}">${t.icon}</span>
-      <span class="font-label mt-0.5" style="font-size:11px;font-weight:${on?700:500}">${t.label}</span>
+      <span class="font-label mt-0.5" style="font-size:10px;font-weight:${on?700:500}">${t.label}</span>
     </button>`;}).join("")}
   </nav>`;
 }
@@ -2724,161 +2727,160 @@ function renderHome(){
   }
   if(!usePlan&&!sug._fromAI&&!forgeOff('rope')&&typeof ropeActive==='function'&&ropeActive()){
     var rt=ropeToday(ropeLoad(),now.getDay(),ropeIso());
-    if(rt&&rt.slot&&!rt.done) sug={title:'Salto della corda · '+(rt.makeup?'recupero del sabato':rt.slot.day==='sab'?'seduta':'tecnica'),action:"ropeRun('"+rt.slot.id+"')",color:ROPE_C,
+    if(rt&&rt.slot&&!rt.done) sug={title:'Salto della corda · '+(rt.makeup?'recupero':rt.slot.day==='sab'?'seduta':'tecnica'),action:"ropeRun('"+rt.slot.id+"')",color:ROPE_C,
       reason:'Sett. '+rt.slot.w+' · '+ropeDesc(rt.slot.s)+' · ~'+ropeMin(rt.slot.s)+' min',_rope:true};
   }
   var ropeShown=!!(sug._rope||(usePlan&&mt.item&&/^rope/.test(mt.item.key||'')));
-  var planKind=usePlan?(mt.info.kind==='scarico'?'Settimana di scarico: volume ridotto di circa un terzo.':mt.info.kind==='test'?'Settimana di test: misura i tuoi progressi.':''):'';
   var isTrainingDay=(FORGE_PROFILE.trainingDays||[]).indexOf(now.getDay())>=0;
   var isRest=!trained&&(usePlan?mt.rest:(sug._rest||!sug.action||(!sug._fromAI&&!isTrainingDay)));
   var morningDone=breathDone||mrDone||whDone;
   var note=homeReadinessNote();
-  var P='#c8f169', FILL="font-variation-settings:'FILL' 1";
+  var P='#c8f169', CYAN='#38bdf8', VIO='#a78bfa', FILL="font-variation-settings:'FILL' 1";
 
-  // ── Strip circolare 7 giorni (Nano Banana 3 style) ──
-  var monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
-  var weekStrip='<div class="flex items-center justify-between gap-1 mb-4 px-1">'+
-    ['L','M','M','G','V','S','D'].map(function(l,i){
-      var d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
-      var done=!!wk.days[i], today=i===wk.todayIdx;
-      var dot=done?'<span class="flex items-center justify-center rounded-full" style="width:14px;height:14px;background:'+P+';color:#0A0E14;margin-top:2px"><span class="material-symbols-outlined" style="font-size:10px;'+FILL+'">check</span></span>':
-              '<span style="width:14px;height:14px;margin-top:2px;display:block"></span>';
-      return '<div class="flex flex-col items-center flex-1">'+
-        '<span class="font-label text-[11px] mb-1.5" style="color:'+(today?P:'#7d889a')+';font-weight:'+(today?700:500)+'">'+l+'</span>'+
-        '<div class="flex flex-col items-center justify-center rounded-full" style="width:42px;height:42px;'+
-          (today?'background:'+P+';color:#0A0E14;font-weight:700;box-shadow:0 0 0 4px rgba(200,241,105,0.12)':
-           done?'background:#131B27;color:#e1e2e7;border:1px solid rgba(200,241,105,0.35)':
-           'background:rgba(19,27,39,0.65);color:#9aa3b2;border:1px solid rgba(255,255,255,0.08)')+'">'+
-          '<span class="font-headline text-sm leading-none">'+d.getDate()+'</span>'+
-          (today?'':dot)+
-        '</div></div>';
-    }).join('')+
+  // ── Activity Ring Pill Widget (Header right) ──
+  var ringPct=Math.min(1,(wk.n||0)/Math.max(1,wk.planned||4));
+  var dashOff=(62.8*(1-ringPct)).toFixed(1);
+  var ringWidget='<button onclick="switchTab(\'log\');state.logSub=\'stats\';render()" class="bento-glass-pill flex items-center gap-2.5 px-3 py-1.5 active:scale-95">'+
+    '<svg width="24" height="24" viewBox="0 0 28 28" style="transform:rotate(-90deg)">'+
+      '<circle cx="14" cy="14" r="10" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3.2"/>'+
+      '<circle cx="14" cy="14" r="10" fill="none" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="62.8" stroke-dashoffset="'+dashOff+'"/>'+
+      '<circle cx="14" cy="14" r="6" fill="none" stroke="#c8f169" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="37.7" stroke-dashoffset="'+(37.7*(1-Math.min(1,(wk.mins||0)/150))).toFixed(1)+'"/>'+
+    '</svg>'+
+    '<span class="font-headline text-sm leading-none" style="font-weight:700">'+wk.n+'/'+(wk.planned||4)+' gg · '+wk.mins+'\'</span>'+
+    '<span class="w-2 h-2 rounded-full" style="background:'+P+'"></span>'+
+  '</button>';
+
+  // ── Bento Row 1: Mix AI + Respiro (2-column Bento grid) ──
+  var aiActive=!!(FORGE_AI_RESULT&&FORGE_AI_RESULT._smartMix);
+  var aiPct=aiActive?(((SM_STATE.activeWeek||0)+1)/(SM_STATE.weeks||4)*100):25;
+  var bentoTop='<div class="grid grid-cols-2 gap-3 mb-3.5">'+
+    '<button onclick="openSmartBuilder()" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:132px;background:radial-gradient(circle at 20% 15%, rgba(167,139,250,0.22), rgba(14,17,24,0.94) 68%)">'+
+      '<div class="flex items-center justify-between"><span class="material-symbols-outlined" style="font-size:28px;color:'+VIO+';'+FILL+'">auto_awesome</span>'+
+        (aiActive?'<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+P+';color:#000;font-weight:700">ATTIVO</span>':'<span class="font-label text-[10px] text-gray-400">Configura</span>')+'</div>'+
+      '<div>'+
+        '<p class="font-headline text-lg leading-tight" style="font-weight:700">Mix AI</p>'+
+        '<p class="font-label text-[12px] text-gray-400 mt-0.5">'+(aiActive?escapeHtml(FORGE_AI_RESULT.settimana||'Sett 1/4'):'Crea il piano')+'</p>'+
+        '<div class="h-1.5 mt-2.5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1)"><div class="h-full rounded-full" style="width:'+aiPct+'%;background:'+VIO+'"></div></div>'+
+      '</div>'+
+    '</button>'+
+    '<button onclick="'+(forgeOff('respiro')?'goMorning()':'breathStartRoutine()')+'" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:132px;background:radial-gradient(circle at 75% 20%, rgba(56,189,248,0.22), rgba(14,17,24,0.94) 70%)">'+
+      '<svg viewBox="0 0 120 32" class="w-full h-7" fill="none"><path d="M2 18 Q18 4 34 18 T66 18 T98 18 T118 14" stroke="'+CYAN+'" stroke-width="2.5" stroke-linecap="round"/></svg>'+
+      '<div class="flex items-end justify-between gap-2">'+
+        '<div><p class="font-headline text-lg leading-tight" style="font-weight:700">Respiro</p>'+
+          '<p class="font-label text-[12px] text-gray-400 mt-0.5">'+(breathDone?'✓ Fatto oggi':(streak?streak+' gg di fila':'15 min · BOLT'+(boltToday?' '+boltToday.bolt_seconds+'"':'')))+'</p></div>'+
+        '<span class="material-symbols-outlined flex-shrink-0" style="font-size:20px;color:'+(breathDone?'#22c55e':CYAN)+';'+FILL+'">'+(breathDone?'check_circle':'air')+'</span>'+
+      '</div>'+
+    '</button>'+
   '</div>';
 
-  // ── Card compatte Mattino / Sera ──
-  function miniCard(icon,color,title,sub,btn,onclick,done){
-    return '<div class="flex items-center gap-3 px-4 py-3 mb-2.5" style="border-radius:16px;background:#131B27;border:1px solid rgba(255,255,255,0.07);min-height:62px">'+
-      '<span class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:'+(done?'rgba(34,197,94,0.18)':color+'1f')+';color:'+(done?'#22c55e':color)+'">'+
-        '<span class="material-symbols-outlined" style="font-size:19px;'+FILL+'">'+(done?'check':icon)+'</span></span>'+
-      '<div class="flex-1 min-w-0">'+
-        '<p class="font-headline text-sm leading-tight truncate">'+title+'</p>'+
-        '<p class="font-label text-[12px] text-gray-400 mt-0.5 truncate">'+sub+'</p>'+
-      '</div>'+
-      (btn?'<button onclick="'+onclick+'" class="flex-shrink-0 px-3 font-label text-[12px] active:scale-95" style="min-height:36px;border-radius:99px;background:'+color+'1f;color:'+color+';border:1px solid '+color+'44">'+btn+'</button>':
-       (done?'<span class="material-symbols-outlined flex-shrink-0" style="font-size:20px;color:#22c55e;'+FILL+'">check_circle</span>':''))+
-    '</div>';
-  }
-
-  var BC='#6cc5f0';
-  var mattino='<div class="flex items-center justify-between mb-2 px-1"><p class="font-label text-[11px] uppercase tracking-widest" style="color:'+(morningDone?'#7d889a':BC)+'">Mattino</p>'+
-      '<button onclick="goMorning()" class="font-label text-[12px] text-gray-400 active:scale-95">Daily routine ›</button></div>'+
-    (forgeOff('respiro')?'':(miniCard('spa',BC,'Respiro',breathDone?((pranaToday&&!(state.breathHistory||[]).some(function(e){return e.date===isoToday();})?'fatto su Prana Breath':'fatto oggi')+(boltToday?' · BOLT '+boltToday.bolt_seconds+'"':'')):'15 min · naso e lentezza',breathDone?'':'Inizia','breathStartRoutine()',breathDone)))+
-    (forgeOff('risveglio')?'':miniCard('wb_sunny','#f5b971','Routine di risveglio',mrDone?'fatta oggi':'8 min · mobilità dolce',mrDone?'':'Inizia','mrStart(60)',mrDone))+
-    (forgeOff('wimhof')?'':miniCard('air','#50dad1','Wim Hof',whDone?'fatto oggi':'3 round · facoltativo',whDone?'':'Inizia','whStart()',whDone));
-
-  // ── Hero Card Allenamento (Nano Banana 3 style) ──
-  var tCol=sug.color||P, training;
+  // ── Bento Full-Width Hero Card (Allenamento / Riposo / Fatto) ──
+  var heroCard='';
   if(trained){
-    training='<div class="p-4 mb-4" style="border-radius:18px;background:#131B27;border:1px solid rgba(200,241,105,0.28)">'+
-      '<div class="flex items-center justify-between"><span class="font-label text-[11px] uppercase tracking-widest px-2.5 py-0.5" style="border-radius:99px;background:rgba(200,241,105,0.16);color:'+P+'">● Fatto oggi</span>'+
-      '<span class="material-symbols-outlined" style="color:'+P+';'+FILL+'">check_circle</span></div>'+
-      '<p class="font-headline text-xl leading-tight mt-2">'+escapeHtml(trained.label)+'</p>'+
-      '<p class="font-label text-[12px] text-gray-400 mt-0.5">'+(trained.dur?trained.dur+' minuti':'Completato')+'</p>'+
-      '<div class="flex gap-2 mt-3">'+
+    heroCard='<div class="bento-card p-5 mb-3.5" style="background:radial-gradient(circle at 85% 15%, rgba(200,241,105,0.2), rgba(14,17,24,0.95) 65%);border-color:rgba(200,241,105,0.3)">'+
+      '<div class="flex items-center justify-between mb-3"><span class="bento-glass-pill px-3 py-1 font-label text-[11px]" style="color:'+P+';font-weight:700">✓ COMPLETATO OGGI</span>'+
+      '<span class="material-symbols-outlined" style="color:'+P+';'+FILL+'">verified</span></div>'+
+      '<p class="font-headline text-2xl leading-tight" style="font-weight:700">'+escapeHtml(trained.label)+'</p>'+
+      '<p class="font-label text-[12px] text-gray-400 mt-1">'+(trained.dur?trained.dur+' minuti registrati':'Sessione salvata nel log')+'</p>'+
+      '<div class="flex gap-2.5 mt-4">'+
         (cycleDoneToday('recupero')?'':
-         '<button onclick="cycleStart(\'recupero\',3)" class="flex-1 py-2.5 font-label text-[12px] active:scale-95" style="border-radius:10px;background:rgba(163,190,107,0.14);color:#a3be6b;border:1px solid rgba(163,190,107,0.35)">Respiro recupero · 3\'</button>')+
-        '<button onclick="state.trainSubTab=null;switchTab(\'train\')" class="flex-1 py-2.5 font-label text-[12px] active:scale-95" style="border-radius:10px;background:rgba(255,255,255,0.05);color:#e1e2e7;border:1px solid rgba(255,255,255,0.1)">Catalogo ›</button>'+
+         '<button onclick="cycleStart(\'recupero\',3)" class="flex-1 py-3 font-label text-[12px] active:scale-95" style="border-radius:99px;background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.35);color:#38bdf8;font-weight:600">Respiro recupero 3\'</button>')+
+        '<button onclick="state.trainSubTab=null;switchTab(\'train\')" class="flex-1 py-3 font-label text-[12px] active:scale-95" style="border-radius:99px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);color:#e1e2e7">Esplora catalogo</button>'+
       '</div></div>';
   } else if(isRest){
-    var nxtTxt = (sug._fromAI && typeof smNextWorkoutText==='function') ? smNextWorkoutText() : '';
-    training='<div class="p-4 mb-4" style="border-radius:18px;background:#131B27;border:1px solid rgba(122,154,58,0.32)">'+
-      '<div class="flex items-center justify-between"><span class="font-label text-[11px] uppercase tracking-widest px-2.5 py-0.5" style="border-radius:99px;background:rgba(122,154,58,0.18);color:#a3be6b">● Riposo · '+(sug._fromAI?'Piano Mix AI':usePlan?'Piano':'Oggi')+'</span>'+
-      (sug._fromAI?'<button onclick="openSmartBuilder()" class="font-label text-[12px] text-gray-400 active:scale-95">Cambia giorni ›</button>':'')+'</div>'+
-      '<p class="font-headline text-xl leading-tight mt-2">Oggi riposo (nessuna seduta)</p>'+
-      '<p class="font-label text-[12px] text-gray-400 mt-1">'+(nxtTxt?('Prossima: <span style="color:#e1e2e7">'+escapeHtml(nxtTxt)+'</span>'):usePlan?'Giorno di scarico nel piano.':'Non è un giorno di allenamento.')+'</p>'+
+    var nxtTxt=(sug._fromAI&&typeof smNextWorkoutText==='function')?smNextWorkoutText():'';
+    heroCard='<div class="bento-card p-5 mb-3.5" style="background:radial-gradient(circle at 80% 15%, rgba(129,199,132,0.16), rgba(14,17,24,0.95) 65%)">'+
+      '<div class="flex items-center justify-between mb-2"><span class="bento-glass-pill px-3 py-1 font-label text-[11px]" style="color:#81c784;font-weight:700">● RIPOSO · '+(sug._fromAI?'PIANO MIX AI':'OGGI')+'</span>'+
+      (sug._fromAI?'<button onclick="openSmartBuilder()" class="font-label text-[12px] text-gray-400">Cambia giorni ›</button>':'')+'</div>'+
+      '<p class="font-headline text-2xl leading-tight mt-1" style="font-weight:700">Giorno di recupero</p>'+
+      '<p class="font-label text-[12px] text-gray-400 mt-1">'+(nxtTxt?('Prossima: <span style="color:#e1e2e7">'+escapeHtml(nxtTxt)+'</span>'):'Nessuna seduta prevista oggi.')+'</p>'+
       (forgeOff('walk')?'':(function(){ var wm=(state.externalHistory||[]).filter(function(e){return e._walk&&e.date===todayDMY;}).reduce(function(a,e){return a+(+e.duration||0);},0);
-        return '<div class="flex items-center gap-3 mt-3 px-3 py-2.5" style="border-radius:12px;background:rgba(255,255,255,0.04);border:1px dashed rgba(255,255,255,0.12)">'+
+        return '<div class="flex items-center gap-3 mt-4 px-3.5 py-2.5" style="border-radius:16px;background:rgba(255,255,255,0.05);border:1px dashed rgba(255,255,255,0.14)">'+
           '<span class="material-symbols-outlined" style="color:'+WALK_C+';'+FILL+'">directions_walk</span>'+
-          '<div class="flex-1"><p class="font-headline text-sm leading-tight">Camminata <span class="font-label text-[11px] text-gray-400">· facoltativa</span></p><p class="font-label text-[11px] text-gray-400">'+(wm?'fatta oggi · '+wm+' min':'Extra di recupero (non obbligatoria nel piano)')+'</p></div>'+
-          (wm?'<span class="material-symbols-outlined" style="color:'+WALK_C+';'+FILL+'">check_circle</span>':'<button onclick="walkStart(30)" class="px-3 py-1.5 font-label text-[12px] active:scale-95" style="border-radius:99px;background:'+WALK_C+'22;color:'+WALK_C+'">Inizia</button>')+'</div>'; })())+
+          '<div class="flex-1"><p class="font-headline text-sm leading-tight">Camminata · facoltativa</p><p class="font-label text-[11px] text-gray-400">'+(wm?'fatta oggi · '+wm+' min':'Extra di recupero (non obbligatoria)')+'</p></div>'+
+          (wm?'<span class="material-symbols-outlined" style="color:'+WALK_C+';'+FILL+'">check_circle</span>':'<button onclick="walkStart(30)" class="px-3.5 py-1.5 font-label text-[12px] active:scale-95" style="border-radius:99px;background:'+P+';color:#000;font-weight:700">Inizia</button>')+'</div>'; })())+
     '</div>';
   } else {
     var hasYtHero=!!(sug.videoId);
-    var heroThumb=hasYtHero?(
-      '<div onclick="'+forgeStartDirect(sug.action)+'" class="relative flex-shrink-0 cursor-pointer overflow-hidden" style="width:118px;height:86px;border-radius:12px;background:#000;border:1px solid rgba(255,255,255,0.1)">'+
-        '<img src="https://i.ytimg.com/vi/'+sug.videoId+'/mqdefault.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;opacity:.92"/>'+
-        '<span class="absolute inset-0 flex items-center justify-center" style="background:rgba(0,0,0,0.2)"><span class="w-9 h-9 rounded-full flex items-center justify-center" style="background:rgba(10,14,20,0.75);border:1px solid rgba(255,255,255,0.4)"><span class="material-symbols-outlined" style="font-size:20px;color:#fff;'+FILL+'">play_arrow</span></span></span>'+
-        (sug.min?'<span class="font-label text-[11px] px-1.5 py-0.5 absolute" style="right:4px;top:4px;border-radius:6px;background:rgba(0,0,0,0.78);color:#fff">'+sug.min+'\'</span>':'')+
-      '</div>'):'';
-    training='<div class="p-4 mb-4" style="border-radius:18px;background:linear-gradient(145deg,#172233,#131B27 68%);border:1px solid rgba(255,255,255,0.09);box-shadow:0 10px 28px rgba(0,0,0,0.28)">'+
-      '<div class="flex items-center justify-between gap-2 mb-2">'+
-        '<span class="font-label text-[11px] uppercase tracking-widest px-2.5 py-0.5" style="border-radius:99px;background:'+P+'1f;color:'+P+'">● '+(sug._fromPlan?'Dal piano · '+sug.typeLabel:sug._fromAI?'Allenamento':'Suggerito')+'</span>'+
-        (sug._fromPlan?'<button onclick="state.trainSubTab=null;state.trainView=\'plan\';switchTab(\'train\')" class="font-label text-[12px] text-gray-400 active:scale-95">Settimana ›</button>':
-         sug._fromAI?'<button onclick="openSmartBuilder()" class="font-label text-[12px] text-gray-400 active:scale-95">Mix AI ›</button>':'')+
-      '</div>'+
-      '<div class="flex items-start gap-3">'+
-        '<div class="flex-1 min-w-0">'+
-          '<p class="font-headline text-xl leading-tight">'+escapeHtml(sug.title)+'</p>'+
-          ((sug.coachName||sug.level)?'<p class="font-label text-[12px] mt-1" style="color:'+BC+'">'+escapeHtml([sug.coachName?'Follow Along':null,sug.focus,sug.level].filter(Boolean).join(' · '))+'</p>':'')+
-          (sug.reason?'<p class="font-label text-[12px] text-gray-400 mt-1 leading-snug">'+escapeHtml(String(sug.reason).replace(/^📋 Piano AI · ?/,''))+'</p>':'')+
+    var bgImg=hasYtHero?('https://i.ytimg.com/vi/'+sug.videoId+'/hqdefault.jpg'):null;
+    var durLabel=sug.min?(sug.min+' MIN'):'WORKOUT';
+    heroCard='<div class="relative overflow-hidden mb-3.5" style="border-radius:24px;border:1px solid rgba(255,255,255,0.13);min-height:224px;background:#0d1118;box-shadow:0 18px 40px rgba(0,0,0,0.55)">'+
+      (bgImg?'<img src="'+bgImg+'" alt="" loading="lazy" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.78"/>':'<div class="absolute inset-0" style="background:radial-gradient(circle at 80% 20%, rgba(200,241,105,0.28), rgba(56,189,248,0.12) 45%, #090c12 85%)"></div>')+
+      '<div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.94) 100%)"></div>'+
+      '<div class="relative z-10 p-5 flex flex-col justify-between" style="min-height:224px">'+
+        '<div class="flex items-center justify-between gap-2">'+
+          '<span class="bento-glass-pill inline-flex items-center gap-1.5 px-3 py-1 font-label text-[11px] text-white" style="font-weight:600"><span class="material-symbols-outlined" style="font-size:14px;color:'+P+'">timer</span>'+durLabel+'</span>'+
+          (sug._fromAI?'<button onclick="openSmartBuilder()" class="bento-glass-pill px-3 py-1 font-label text-[11px] text-gray-200 active:scale-95">Mix AI ›</button>':
+           sug._fromPlan?'<button onclick="state.trainSubTab=null;state.trainView=\'plan\';switchTab(\'train\')" class="bento-glass-pill px-3 py-1 font-label text-[11px] text-gray-200 active:scale-95">Settimana ›</button>':'')+
         '</div>'+
-        heroThumb+
-      '</div>'+
-      (planKind?'<p class="font-label text-[12px] mt-2 leading-snug flex gap-1.5" style="color:#f5b971"><span class="material-symbols-outlined" style="font-size:16px">trending_down</span><span>'+planKind+'</span></p>':'')+
-      (note?'<p class="font-label text-[12px] mt-2 leading-snug flex gap-1.5" style="color:#f5b971"><span class="material-symbols-outlined" style="font-size:16px">info</span><span>'+note+'</span></p>':'')+
-      '<div class="flex gap-2.5 mt-4">'+
-        '<button onclick="'+forgeStartDirect(sug.action)+'" class="flex-1 flex items-center justify-center gap-1.5 font-headline text-base active:scale-95" style="min-height:48px;border-radius:12px;background:'+P+';color:#0A0E14;font-weight:700">'+
-          '<span class="material-symbols-outlined" style="'+FILL+'">play_arrow</span>Inizia</button>'+
-        '<button onclick="'+(sug._fromPlan?'macroSwapToday()':sug._fromAI?'smSwapToday()':'state.trainSubTab=null;switchTab(\'train\')')+'" class="flex-1 flex items-center justify-center gap-1.5 font-label text-[13px] active:scale-95" style="min-height:48px;border-radius:12px;border:1px solid rgba(255,255,255,0.16);color:#e1e2e7;background:rgba(255,255,255,0.03)">'+
-          '<span class="material-symbols-outlined" style="font-size:18px">swap_horiz</span>Cambia</button>'+
+        '<div class="mt-6">'+
+          '<p class="font-headline text-2xl leading-tight text-white" style="font-weight:700;text-shadow:0 2px 10px rgba(0,0,0,0.6)">'+escapeHtml(sug.title)+'</p>'+
+          '<p class="font-label text-[12px] text-gray-200 mt-1" style="opacity:0.9">'+escapeHtml([sug.coachName?'Follow Along':null,sug.focus,sug.level].filter(Boolean).join(' · ')||String(sug.reason||'').replace(/^📋 Piano AI · ?/,''))+'</p>'+
+          (note?'<p class="font-label text-[11px] mt-1.5" style="color:#f5b971">'+escapeHtml(note)+'</p>':'')+
+          '<div class="flex gap-2.5 mt-4">'+
+            '<button onclick="'+forgeStartDirect(sug.action)+'" class="flex-1 flex items-center justify-center gap-1.5 font-headline text-base active:scale-95" style="min-height:46px;border-radius:99px;background:'+P+';color:#000;font-weight:700;box-shadow:0 6px 20px rgba(200,241,105,0.35)">'+
+              '<span class="material-symbols-outlined" style="'+FILL+'">play_arrow</span>Inizia</button>'+
+            '<button onclick="'+(sug._fromPlan?'macroSwapToday()':sug._fromAI?'smSwapToday()':'state.trainSubTab=null;switchTab(\'train\')')+'" class="flex-1 bento-glass-pill flex items-center justify-center gap-1.5 font-label text-[13px] text-white active:scale-95" style="min-height:46px;font-weight:600">'+
+              '<span class="material-symbols-outlined" style="font-size:18px">swap_horiz</span>Cambia</button>'+
+          '</div>'+
+        '</div>'+
       '</div>'+
     '</div>';
   }
 
-  var sera='<div class="flex items-center justify-between mb-2 px-1"><p class="font-label text-[11px] uppercase tracking-widest" style="color:'+(eveDone?'#7d889a':'#a78bfa')+'">Sera</p></div>'+
-    (forgeOff('serale')?'':miniCard('self_improvement','#a78bfa','Mobilità serale',eveDone?'fatta oggi':'8 min · a terra, senza attrezzi',eveDone?'':'Inizia',"mrStart(60,'evening')",eveDone))+
-    (forgeOff('cicli')?'':(function(){ var d=cycleDoneToday('478'); return miniCard('bedtime','#a78bfa','Respiro 4-7-8',d?'fatto oggi':'3 min · verso il sonno',d?'':'Inizia',"cycleStart('478',3)",d); })());
+  // ── Bento Row 2: Mattino + Sera (2 compact Bento tiles) ──
+  var bentoBottom='<div class="grid grid-cols-2 gap-3 mb-4">'+
+    '<button onclick="mrStart(60)" class="bento-card p-3.5 text-left active:scale-[0.98]" style="border-radius:20px">'+
+      '<div class="flex items-center justify-between mb-1"><span class="inline-flex items-center gap-1.5 font-headline text-sm" style="font-weight:700"><span class="material-symbols-outlined" style="font-size:17px;color:#f5b971;'+FILL+'">wb_sunny</span>Mattino</span>'+
+      (mrDone?'<span class="material-symbols-outlined" style="font-size:16px;color:#22c55e;'+FILL+'">check_circle</span>':'')+'</div>'+
+      '<p class="font-label text-[11px] text-gray-400">'+(mrDone?'Completato oggi':'Risveglio & Core · 8\'')+'</p>'+
+    '</button>'+
+    '<button onclick="mrStart(60,\'evening\')" class="bento-card p-3.5 text-left active:scale-[0.98]" style="border-radius:20px">'+
+      '<div class="flex items-center justify-between mb-1"><span class="inline-flex items-center gap-1.5 font-headline text-sm" style="font-weight:700"><span class="material-symbols-outlined" style="font-size:17px;color:'+VIO+';'+FILL+'">bedtime</span>Sera</span>'+
+      (eveDone?'<span class="material-symbols-outlined" style="font-size:16px;color:#22c55e;'+FILL+'">check_circle</span>':'')+'</div>'+
+      '<p class="font-label text-[11px] text-gray-400">'+(eveDone?'Completato oggi':'Mobilità & Stretch · 8\'')+'</p>'+
+    '</button>'+
+  '</div>';
 
-  var mattinoOn=!(forgeOff('respiro')&&forgeOff('risveglio')&&forgeOff('wimhof')), seraOn=!(forgeOff('serale')&&forgeOff('cicli'));
-  var nSec=(mattinoOn?1:0)+1+(seraOn?1:0), dc=(mattinoOn&&morningDone?1:0)+((trained||isRest)?1:0)+(seraOn&&eveDone?1:0);
+  // ── Strip 7 giorni compatta + Pill rapide ──
+  var monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((now.getDay()+6)%7));
+  var weekStrip='<div class="bento-card p-3 mb-3 flex items-center justify-between gap-1" style="border-radius:20px">'+
+    ['L','M','M','G','V','S','D'].map(function(l,i){
+      var d=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+i);
+      var done=!!wk.days[i], today=i===wk.todayIdx;
+      return '<div class="flex flex-col items-center flex-1">'+
+        '<span class="font-label text-[10px] mb-1" style="color:'+(today?CYAN:'#7d889a')+';font-weight:'+(today?700:500)+'">'+l+'</span>'+
+        '<span class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-xs" style="'+
+          (today?'background:'+CYAN+';color:#000;font-weight:700':done?'background:rgba(200,241,105,0.18);color:'+P+';border:1px solid rgba(200,241,105,0.4)':'color:#9aa3b2;background:rgba(255,255,255,0.04)')+'">'+d.getDate()+'</span></div>';
+    }).join('')+
+  '</div>';
 
-  // ── Pill rapide orizzontali (al posto della griglia 4x2) ──
   var SC=[
     forgeOff('walk')?['menu_book','Catalogo',P,"state.trainSubTab=null;state.trainView='catalog';switchTab('train')"]:['directions_walk','Camminata',WALK_C,'walkStart(30)'],
-    ['auto_awesome','Mix AI','#a78bfa','openSmartBuilder()'],
-    ['add_circle','Log manuale','#6cc5f0',"switchTab('log');state.logSub='sessioni';manualLogOpen()"],
-    ['query_stats','Stats',P,"switchTab('log');state.logSub='stats';render()"],
+    ['add_circle','Log manuale',CYAN,"switchTab('log');state.logSub='sessioni';manualLogOpen()"],
+    ['bolt','Finisher','#f5b971',"state.finisherReturnTab='home';finStart()"],
     ['air','BOLT','#7dd3fc','boltOpenScreen()'],
-    ['monitor_heart','Salute','#ffb4ab',"switchTab('log');state.logSub='salute';render()"],
-    ['flag','Piano','#50dad1',"state.trainSubTab=null;state.trainView='plan';switchTab('train')"],
-    ['bolt','Finisher','#f5b971',"state.finisherReturnTab='home';finStart()"]
+    ['monitor_heart','Salute','#f43f5e',"switchTab('log');state.logSub='salute';render()"],
+    ['spa','Daily',VIO,'goMorning()']
   ];
-  var quickPills='<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mt-4 mb-2">'+SC.map(function(s){
-    return '<button onclick="'+s[3]+'" class="flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 active:scale-95 transition-transform" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.09)">'+
-      '<span class="material-symbols-outlined" style="font-size:17px;color:'+s[2]+'">'+s[0]+'</span>'+
+  var quickPills='<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">'+SC.map(function(s){
+    return '<button onclick="'+s[3]+'" class="bento-glass-pill flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 active:scale-95">'+
+      '<span class="material-symbols-outlined" style="font-size:16px;color:'+s[2]+'">'+s[0]+'</span>'+
       '<span class="font-label text-[12px] text-gray-200 whitespace-nowrap">'+s[1]+'</span></button>';
   }).join('')+'</div>';
 
   return '<div class="screen bg-background page-pad">'+
-    '<main class="px-5 pt-3 pb-4">'+
-      '<div class="flex items-start justify-between mb-4">'+
+    '<main class="px-4 pt-3 pb-4">'+
+      '<div class="flex items-center justify-between gap-2 mb-4">'+
         '<div>'+
-          '<p class="font-label text-[12px] text-gray-400">'+(now.getHours()<12?'Buongiorno':now.getHours()<18?'Buon pomeriggio':'Buonasera')+' · '+GG[now.getDay()]+' '+now.getDate()+' '+MM[now.getMonth()]+'</p>'+
-          '<h1 class="font-headline text-3xl leading-none mt-1" style="font-weight:700">Oggi</h1>'+
+          '<p class="font-label text-[11px] text-gray-400">'+GG[now.getDay()]+' '+now.getDate()+' '+MM[now.getMonth()]+'</p>'+
+          '<h1 class="font-headline text-3xl leading-none mt-0.5" style="font-weight:700">Oggi</h1>'+
         '</div>'+
-        '<div class="flex items-center gap-2">'+
-          '<span class="flex items-center gap-1 px-3 py-1.5 font-label text-[12px]" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.09);color:#e1e2e7">'+
-            '<span style="font-size:13px">🔥</span>'+(streak||wk.n)+' gg · '+wk.mins+'\'</span>'+
-          '<span class="px-2.5 py-1.5 font-label text-[11px] text-gray-400" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+dc+'/'+nSec+'</span>'+
-        '</div>'+
+        ringWidget+
       '</div>'+
-      (usePlan?'<button onclick="state.trainSubTab=null;state.trainView=\'plan\';switchTab(\'train\')" class="flex items-center gap-1.5 mb-3 font-label text-[12px] active:scale-95" style="min-height:28px;color:'+mt.block.color+'">'+
-        '<span class="material-symbols-outlined" style="font-size:16px">flag</span>Settimana '+mt.week+' di 12 · '+mt.block.name+(mt.info.kind==='scarico'?' · scarico':mt.info.kind==='test'?' · test':'')+'</button>':'')+
+      bentoTop+
+      heroCard+
+      bentoBottom+
       weekStrip+
-      smHomeBannerHTML()+
-      (mattinoOn?mattino+'<div class="mb-3"></div>':'')+
-      training+
-      (seraOn?sera:'')+
       awHomeStrip()+
       (forgeOff('pu50')?'':puHomeCard())+
       ((ropeShown||forgeOff('rope'))?'':ropeHomeCard())+
@@ -14200,8 +14202,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.1";
+var APP_VERSION = "v2.2";
 var APP_CHANGELOG = [
+  {v:"v2.2", data:"26/12/2026", items:[
+    "Nuovo design Bento Glass OLED (Opzione B): sfondo nero puro #000000, anelli attività nell'header, griglia Bento 2 colonne (Mix AI + Respiro con onda ciano), hero card video full-bleed e tile compatti Mattino/Sera",
+    "Bottom bar flottante OLED Glass con stato attivo ciano #38bdf8"
+  ]},
   {v:"v2.0", data:"26/12/2026", items:[
     "Nuovo repository dedicato FORGE v2 con design unificato Nano Banana 3 su tutte le schermate (Oggi, Train, Log, Set, Piano Mix AI, Video Coach)",
     "Card arrotondate da 16px, input moderni, pillole e bottom bar traslucida con accento lime #c8f169",
