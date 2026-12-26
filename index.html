@@ -6976,7 +6976,7 @@ function vcStatsHTML(){
   (state.history||[]).forEach(function(h){ if(h.day&&String(h.day).indexOf('extra_LM')===0){ var w=getLmById(String(h.day).slice(6)); var a=w?vcAuthor(w):'LeoMoves'; cnt[a]=(cnt[a]||0)+1; tot++; } });
   if(!tot) return '';
   var colOf=function(a){ var w=LM_WORKOUTS.filter(function(x){return vcAuthor(x)===a;})[0]; return w?w.color:'#22c55e'; };
-  return '<div class="bg-surface-container ghost-border p-5"><p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-4">VIDEO COACH · '+tot+' SEDUTE</p><div class="space-y-3">'+
+  return '<div class="bg-surface-container ghost-border p-5"><p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-4">FOLLOW ALONG · '+tot+' SEDUTE</p><div class="space-y-3">'+
     Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a];}).map(function(a){ var v=cnt[a], pct=Math.round(v/tot*100), c=colOf(a);
       return '<div><div class="flex justify-between mb-1"><span class="font-headline text-lg" style="color:'+c+'">'+a+'</span><span class="font-headline text-lg text-gray-500">'+v+' · '+pct+'%</span></div>'+
         '<div class="h-1.5 bg-surface-container-high overflow-hidden"><div style="height:100%;width:'+pct+'%;background:'+c+'"></div></div></div>'; }).join('')+
@@ -7133,8 +7133,8 @@ function renderLmDetail(){
   return '<div class="screen bg-background overflow-y-auto" style="padding-bottom:92px">'+
     '<header class="px-4 pt-6 pb-3 flex items-center gap-3" style="padding-top:calc(env(safe-area-inset-top,0px) + 14px)">'+
       '<button onclick="switchTab(\'train\')" class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(255,255,255,0.06)"><span class="material-symbols-outlined text-gray-200" style="font-size:20px">arrow_back</span></button>'+
-      '<h1 class="font-headline text-lg flex-1 truncate" style="font-weight:700">Video Coach</h1>'+
-      '<span class="font-label text-[11px] px-2.5 py-1 flex-shrink-0" style="border-radius:99px;background:rgba(200,241,105,0.14);color:#c8f169;border:1px solid rgba(200,241,105,0.3)">'+(aiActive?'Piano AI':'Follow Along')+'</span>'+
+      '<h1 class="font-headline text-lg flex-1 truncate" style="font-weight:700">Follow Along</h1>'+
+      '<span class="font-label text-[11px] px-2.5 py-1 flex-shrink-0" style="border-radius:99px;background:rgba(200,241,105,0.14);color:#c8f169;border:1px solid rgba(200,241,105,0.3)">'+(aiActive?'Piano AI':'YouTube & Drive')+'</span>'+
     '</header>'+
     '<div class="px-0">'+lmEmbed(w)+
       '<button onclick="lmRequestFullscreen()" class="w-full py-2 font-label text-[11px] uppercase tracking-widest text-gray-400 flex items-center justify-center gap-1.5" style="background:#131B27;border-bottom:1px solid rgba(255,255,255,0.06)">'+
@@ -10131,24 +10131,28 @@ function renderTrain(){
     return h;
   }
 
-  // ── CATALOGO ────────────────────────────────────────────────────
-  var CATS={kb:{label:"Kettlebell",color:"#ffb693"},bw:{label:"Corpo libero",color:"#43A047"},sport:{label:"Sport",color:"#38bdf8"},daily:{label:"Daily routine",color:"#8b9cf6"},yoga:{label:"Yoga",color:"#c084fc"}};
+  // ── CATALOGO (Mix: 3 Pilastri Scenario 2 + Filtri & Hero Scenario 1) ──
+  var CATS={
+    follow:{label:"Follow Along",sub:"Video YT, Drive & Routine",color:"#22c55e"},
+    kb:    {label:"Kettlebell Lab",sub:"Forza, Densità & Flow",color:"#ffb693"},
+    body:  {label:"Corpo, Yoga & Sport",sub:"Corpo libero, Mobilità & Wing Foil",color:"#38bdf8"}
+  };
   var PROGS=[
-    {id:"base",    cat:"kb",   icon:"🔔",name:"KB A·B·C",  desc:"La rotazione base: EMOM, HIIT e Ladder"},
-    {id:"k30",     cat:"kb",   icon:"📅",name:"30 Days KB",desc:"4 settimane con un solo kettlebell"},
-    {id:"alt",     cat:"kb",   icon:"⚡",name:"Extra",     desc:"Forza, condizionamento e tecnica"},
-    {id:"bellplex",cat:"kb",   icon:"🔗",name:"Complex",   desc:"Complex senza posare il KB, per livello"},
-    {id:"flow",    cat:"kb",   icon:"🌊",name:"Flow",      desc:"Sequenze continue di movimenti"},
-    {id:"kdp",     cat:"kb",   icon:"📈",name:"KDP-26",    desc:"Forge Density Protocol"},
-    {id:"axe",     cat:"kb",   icon:"🫀",name:"AXE",       desc:"Aerobico anti-glicolitico"},
-    {id:"bw",      cat:"bw",   icon:"🤸",name:"Bodyweight",desc:"Bodyweight Jacked e Limitless, a round"},
-    {id:"lm",      cat:"bw",   icon:"🎥",name:"Video coach",desc:"LeoMoves, Strength Side, smoov, Tom Merrick e altri: video da seguire"},
-    {id:"pu50",    cat:"bw",   icon:"💪",name:"50 piegamenti",desc:"4 settimane: test, serie sotto il massimo, richiami"},
-    {id:"wf",      cat:"sport",icon:"🏄",name:"Wing Foil", desc:"Equilibrio, core e potenza d'anca"},
-    {id:"yoga",    cat:"yoga", icon:"🧘",name:"Yoga",desc:"Programmi per obiettivo, 28 posizioni con video"},
-    {id:"rope",    cat:"sport",icon:"🪢",name:"Salto della corda",desc:"6 settimane nel weekend: sabato seduta, domenica tecnica"},
-    {id:"daily",   cat:"daily",icon:"🌗",name:"Daily routine",desc:"Risveglio, Mobilità serale, Respiro e Wim Hof",go:"goMorning()"},
-    {id:"walk",    cat:"daily",icon:"🚶",name:"Camminata",desc:"Passo svelto, con obiettivo di tempo",go:"walkStart(30)"},
+    {id:"lm",      cat:"follow",dur:["short","med"],goal:["mobilita","cardio"],icon:"🎥",name:"Follow Along",desc:"LeoMoves, Strength Side, smoov, Tom Merrick e i tuoi video Drive"},
+    {id:"daily",   cat:"follow",dur:["short"],      goal:["mobilita"],         icon:"🌗",name:"Daily Routine",desc:"Risveglio, Mobilità serale, Respiro e Wim Hof",go:"goMorning()"},
+    {id:"walk",    cat:"follow",dur:["short","med"],goal:["cardio"],           icon:"🚶",name:"Camminata",desc:"Passo svelto, con obiettivo di tempo",go:"walkStart(30)"},
+    {id:"base",    cat:"kb",    dur:["med"],        goal:["forza","cardio"],   icon:"🔔",name:"KB A·B·C",  desc:"La rotazione base: EMOM, HIIT e Ladder"},
+    {id:"k30",     cat:"kb",    dur:["short","med"],goal:["forza"],            icon:"📅",name:"30 Days KB",desc:"4 settimane con un solo kettlebell"},
+    {id:"alt",     cat:"kb",    dur:["short","med"],goal:["forza"],            icon:"⚡",name:"Forza & Tecnica",desc:"Sessioni extra di forza, condizionamento e tecnica"},
+    {id:"bellplex",cat:"kb",    dur:["short","med"],goal:["forza","cardio"],   icon:"🔗",name:"Complex KB",desc:"Complex senza posare il KB, per livello"},
+    {id:"flow",    cat:"kb",    dur:["short"],      goal:["mobilita","cardio"],icon:"🌊",name:"Flow KB",   desc:"Sequenze continue di movimenti"},
+    {id:"kdp",     cat:"kb",    dur:["med"],        goal:["forza","cardio"],   icon:"📈",name:"KDP-26 Densità",desc:"Forge Density Protocol progressivo"},
+    {id:"axe",     cat:"kb",    dur:["med"],        goal:["cardio"],           icon:"🫀",name:"AXE Aerobico",desc:"Aerobico anti-glicolitico"},
+    {id:"bw",      cat:"body",  dur:["med"],        goal:["forza"],            icon:"🤸",name:"Bodyweight",desc:"Bodyweight Jacked e Limitless, a round"},
+    {id:"pu50",    cat:"body",  dur:["short"],      goal:["forza"],            icon:"💪",name:"50 Piegamenti",desc:"4 settimane: test, serie sotto il massimo, richiami"},
+    {id:"yoga",    cat:"body",  dur:["short","med"],goal:["mobilita"],         icon:"🧘",name:"Yoga & Mobilità",desc:"Programmi per obiettivo, 28 posizioni con video"},
+    {id:"wf",      cat:"body",  dur:["short","med"],goal:["forza","mobilita"], icon:"🏄",name:"Wing Foil", desc:"Equilibrio, core e potenza d'anca"},
+    {id:"rope",    cat:"body",  dur:["short","med"],goal:["cardio"],           icon:"🪢",name:"Salto della Corda",desc:"6 settimane nel weekend: sabato seduta, domenica tecnica"}
   ];
   function dParse(s){ try{var p=String(s).split('/');return p.length===3?new Date(+p[2],+p[1]-1,+p[0]):null;}catch(e){return null;} }
   function lastOf(id){
@@ -10208,32 +10212,59 @@ function renderTrain(){
   }
   function catalogHTML(noTitle){
     var f=state.trainFilter||"all";
-    var chips=[["all","Tutti"],["kb","Kettlebell"],["bw","Corpo libero"],["sport","Sport"],["daily","Daily"],["yoga","Yoga"]].map(function(o){
+    var tf=state.trainTagFilter||"all";
+    var pillarChips=[["all","Tutti"],["follow","Follow Along"],["kb","Kettlebell Lab"],["body","Corpo & Yoga"]].map(function(o){
       var on=f===o[0], c=o[0]==="all"?"#c8f169":CATS[o[0]].color;
       return '<button onclick="state.trainFilter=\''+o[0]+'\';render()" class="flex-shrink-0 px-3.5 py-2 font-label text-[12px] active:scale-95" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?c:'rgba(255,255,255,0.1)')+';color:'+(on?'#0A0E14':'#9aa3b2')+';background:'+(on?c:'#131B27')+'">'+o[1]+'</button>';
     }).join('');
-    var quickHero=f==='all'?(
-      '<div class="grid grid-cols-3 gap-2 mb-5">'+
-        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card p-3 text-left active:scale-95" style="border-radius:18px;background:radial-gradient(circle at 80% 15%,rgba(34,197,94,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(34,197,94,0.3)"><span class="text-xl block mb-1">🎥</span><p class="font-headline text-xs leading-tight" style="font-weight:700">Video Coach</p><p class="font-label text-[11px] text-gray-400">Drive & YT</p></button>'+
-        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="bento-card p-3 text-left active:scale-95" style="border-radius:18px;background:radial-gradient(circle at 80% 15%,rgba(200,241,105,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(200,241,105,0.3)"><span class="text-xl block mb-1">🔔</span><p class="font-headline text-xs leading-tight" style="font-weight:700">Kettlebell</p><p class="font-label text-[11px] text-gray-400">A·B·C & Flow</p></button>'+
-        '<button onclick="openSmartBuilder()" class="bento-card p-3 text-left active:scale-95" style="border-radius:18px;background:radial-gradient(circle at 80% 15%,rgba(167,139,250,0.24),rgba(14,17,24,0.94) 70%);border-color:rgba(167,139,250,0.34)"><span class="text-xl block mb-1">✨</span><p class="font-headline text-xs leading-tight" style="font-weight:700">Mix AI</p><p class="font-label text-[11px] text-gray-400">Crea piano</p></button>'+
+    var tagChips=[["all","Tutte"],["short","⏱ 10–20 min"],["med","⏱ 25–40 min"],["forza","💪 Forza"],["cardio","🫀 Fiato"],["mobilita","🧘 Mobilità"]].map(function(o){
+      var on=tf===o[0];
+      return '<button onclick="state.trainTagFilter=\''+o[0]+'\';render()" class="flex-shrink-0 px-3 py-1.5 font-label text-[11px] active:scale-95" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?'rgba(200,241,105,0.55)':'rgba(255,255,255,0.08)')+';color:'+(on?'#c8f169':'#9aa3b2')+';background:'+(on?'rgba(200,241,105,0.12)':'rgba(255,255,255,0.03)')+'">'+o[1]+'</button>';
+    }).join('');
+    var quickHero=(f==='all'&&tf==='all')?(
+      '<div class="bento-card p-4 mb-4" style="border-radius:22px;background:radial-gradient(circle at 88% 15%,rgba(200,241,105,0.18),rgba(14,17,24,0.96) 72%);border-color:rgba(200,241,105,0.28)">'+
+        '<div class="flex items-start justify-between gap-3 mb-3">'+
+          '<div>'+
+            '<span class="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 inline-block mb-1.5" style="border-radius:99px;background:rgba(200,241,105,0.14);color:#c8f169;border:1px solid rgba(200,241,105,0.3)">Sessione Rapida</span>'+
+            '<h2 class="font-headline text-lg leading-tight" style="font-weight:700;color:#f3f6fc">Parti subito senza pensare</h2>'+
+            '<p class="font-label text-[12px] text-gray-400 mt-1">Scegli un video Follow Along, avvia Kettlebell o crea un Mix AI.</p>'+
+          '</div>'+
+        '</div>'+
+        '<div class="grid grid-cols-3 gap-2">'+
+          '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:14px;background:#c8f169;color:#0A0E14;font-weight:700"><span class="font-label text-[12px] block">🎥 Follow Along</span></button>'+
+          '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:14px;background:rgba(255,182,147,0.14);border:1px solid rgba(255,182,147,0.3);color:#ffb693;font-weight:600"><span class="font-label text-[12px] block">🔔 Kettlebell</span></button>'+
+          '<button onclick="openSmartBuilder()" class="py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:14px;background:rgba(167,139,250,0.14);border:1px solid rgba(167,139,250,0.32);color:#a78bfa;font-weight:600"><span class="font-label text-[12px] block">✨ Mix AI</span></button>'+
+        '</div>'+
       '</div>'):'';
     var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Allenamenti</h1>')+
-      '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+chips+'</div>'+quickHero;
+      '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-2.5">'+pillarChips+'</div>'+
+      '<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-4">'+tagChips+'</div>'+
+      quickHero;
+    var totalShown=0;
     Object.keys(CATS).forEach(function(k){
       if(f!=="all"&&f!==k) return;
-      var list=PROGS.filter(function(p){return p.cat===k&&!forgeOff(p.id)&&!(p.id==='daily'&&forgeDailyAllOff());});
+      var list=PROGS.filter(function(p){
+        if(p.cat!==k||forgeOff(p.id)||(p.id==='daily'&&forgeDailyAllOff())) return false;
+        if(tf==="short"||tf==="med") return (p.dur||[]).indexOf(tf)>=0;
+        if(tf!=="all") return (p.goal||[]).indexOf(tf)>=0;
+        return true;
+      });
       if(!list.length) return;
-      var closed=(f==="all")&&secCollapsed('cat_'+k, false);
+      totalShown+=list.length;
+      var closed=(f==="all"&&tf==="all")&&secCollapsed('cat_'+k, false);
       out+='<div class="mb-4">'+
         '<button onclick="toggleSec(\'cat_'+k+'\',false)" class="w-full flex items-center justify-between px-3.5 py-2.5 mb-2.5 active:scale-[0.99]" style="border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">'+
-          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:'+CATS[k].color+'"></span>'+
-          '<span class="font-label text-[12px] uppercase tracking-widest font-semibold" style="color:'+CATS[k].color+'">'+CATS[k].label+'</span>'+
-          '<span class="font-label text-[11px] text-gray-400">· '+list.length+'</span></div>'+
-          '<span class="material-symbols-outlined text-gray-400 text-lg" style="transition:transform .2s;transform:'+(closed?'rotate(-90deg)':'rotate(0deg)')+'">expand_more</span></button>'+
+          '<div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full flex-shrink-0" style="background:'+CATS[k].color+'"></span>'+
+          '<span class="font-label text-[12px] uppercase tracking-widest font-semibold truncate" style="color:'+CATS[k].color+'">'+CATS[k].label+'</span>'+
+          '<span class="font-label text-[11px] text-gray-500 truncate hidden sm:inline">· '+CATS[k].sub+'</span>'+
+          '<span class="font-label text-[11px] text-gray-400 flex-shrink-0">· '+list.length+'</span></div>'+
+          '<span class="material-symbols-outlined text-gray-400 text-lg flex-shrink-0" style="transition:transform .2s;transform:'+(closed?'rotate(-90deg)':'rotate(0deg)')+'">expand_more</span></button>'+
         (closed?'':'<div class="grid grid-cols-2 gap-2.5">'+list.map(progCard).join('')+'</div>')+
       '</div>';
     });
+    if(!totalShown){
+      out+='<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'all\';render()" class="bento-card w-full p-4 text-center active:scale-95 mb-4" style="border-radius:18px"><p class="font-label text-xs text-gray-400">Nessun programma corrisponde a questo filtro.</p><p class="font-label text-xs mt-1" style="color:#c8f169;font-weight:700">Mostra tutti gli allenamenti</p></button>';
+    }
     var nOffP=PROGS.filter(function(p){return forgeOff(p.id);}).length;
     if(nOffP) out+='<button onclick="switchTab(\'settings\')" class="w-full flex items-center justify-center gap-1.5 font-label text-[12px] text-gray-500 active:scale-95" style="min-height:44px;border:1px dashed rgba(255,255,255,0.14)">'+
       '<span class="material-symbols-outlined" style="font-size:16px">toggle_off</span>'+nOffP+(nOffP===1?' programma spento':' programmi spenti')+' · gestisci in Set</button>';
@@ -12155,8 +12186,8 @@ function getWorkoutSuggestionRaw(){
 // ── Sezioni attive: programmi e pratiche che si possono spegnere ─────────
 var FORGE_SECTIONS=[
   {g:'Programmi', items:[['base','KB A·B·C','🔔'],['k30','30 Days KB','📅'],['alt','Extra','⚡'],['bellplex','Complex','🔗'],['flow','Flow','🌊'],['kdp','KDP-26','📈'],['axe','AXE','🫀'],
-    ['bw','Bodyweight','🤸'],['lm','Video coach','🎥'],['pu50','50 piegamenti','💪'],['wf','Wing Foil','🏄'],['yoga','Yoga','🧘'],['rope','Salto della corda','🪢'],['walk','Camminata','🚶']]},
-  {g:'Video coach', items:[['vc-leo','LeoMoves','🎥'],['vc-ss','Strength Side','🐆'],['vc-smoov','smoov Movement','🦍'],['vc-tm','Tom Merrick','🧘‍♂️'],['vc-altri','Altri (Charlie Follows, Tom Peto)','🎬']]},
+    ['bw','Bodyweight','🤸'],['lm','Follow Along','🎥'],['pu50','50 piegamenti','💪'],['wf','Wing Foil','🏄'],['yoga','Yoga','🧘'],['rope','Salto della corda','🪢'],['walk','Camminata','🚶']]},
+  {g:'Follow Along', items:[['vc-leo','LeoMoves','🎥'],['vc-ss','Strength Side','🐆'],['vc-smoov','smoov Movement','🦍'],['vc-tm','Tom Merrick','🧘‍♂️'],['vc-altri','Altri (Charlie Follows, Tom Peto)','🎬']]},
   {g:'Pratiche quotidiane', items:[['respiro','Respiro mattutino','🌬️'],['risveglio','Routine di risveglio','☀️'],['wimhof','Wim Hof','💨'],['cicli','Cicli di respiro','🫁'],['serale','Mobilità serale','🌙']]}
 ];
 function forgeOff(id){ return (FORGE_PROFILE.off||[]).indexOf(id)>=0; }
@@ -14318,8 +14349,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.7";
+var APP_VERSION = "v2.8";
 var APP_CHANGELOG = [
+  {v:"v2.8", data:"26/12/2026", items:[
+    "Nuova scheda Allenamenti Mix: 3 pilastri (Follow Along, Kettlebell Lab, Corpo, Yoga & Sport), hero Sessione Rapida e filtri per durata/obiettivo",
+    "Video Coach rinominato in Follow Along in tutto il catalogo, player video, statistiche e impostazioni"
+  ]},
   {v:"v2.7", data:"26/12/2026", items:[
     "Griglia Bento Glass OLED a 2 colonne estesa a tutti i sottomenù di Allenamenti: Complex, Extra, Flow, Wing Foil e Video Coach (con thumbnail 16:9)"
   ]},
