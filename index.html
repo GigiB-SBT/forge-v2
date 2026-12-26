@@ -2931,9 +2931,9 @@ function renderWorkout(){
     </div>`;
   } else {
     timerEl=`<div class="flex items-center justify-center" style="width:280px;height:280px">
-      <div class="relative border-2 flex flex-col items-center justify-center" style="width:220px;height:220px;border-color:${accentHex}44;background:radial-gradient(circle,${accentHex}0a,transparent)">
-        <span class="font-headline leading-none text-center px-4" style="font-size:${repsLabel.length>8?'32px':'48px'};color:${accentHex}">${repsLabel||"✋"}</span>
-        <span class="font-label text-[10px] uppercase tracking-widest text-gray-600 mt-2">REPS</span>
+      <div class="relative flex flex-col items-center justify-center" style="width:224px;height:224px;border-radius:36px;border:1.5px solid ${accentHex}55;background:radial-gradient(circle,${accentHex}1a,rgba(13,17,24,0.94) 76%);box-shadow:0 0 36px ${accentHex}1a">
+        <span class="font-headline leading-none text-center px-4" style="font-size:${repsLabel.length>8?'32px':'48px'};color:${accentHex};font-weight:700">${repsLabel||"✋"}</span>
+        <span class="font-label text-[10px] uppercase tracking-widest px-3 py-1 mt-3" style="border-radius:99px;background:rgba(255,255,255,0.06);color:#9aa3b2">REPS</span>
       </div>
     </div>`;
   }
@@ -3020,12 +3020,12 @@ function renderWorkout(){
         <p class="font-label text-[9px] uppercase tracking-widest text-gray-500 mb-0.5">AMRAP</p>
         <p class="font-headline text-lg text-secondary">15 Swing + 12 Push-up</p>
       </div>`:''}
-      ${coachCue?`<div class="w-full px-4 py-3 border-l-2 flex items-start gap-2 bg-surface-container relative z-10 mt-2" style="border-color:${accentHex};max-width:340px">
+      ${coachCue?`<div class="bento-card w-full px-4 py-3 flex items-start gap-2.5 relative z-10 mt-2" style="border-radius:18px;border-color:${accentHex}38;background:rgba(13,17,24,0.9);max-width:340px">
         <span class="material-symbols-outlined text-sm flex-shrink-0 mt-0.5" style="color:${accentHex};font-variation-settings:'FILL' 1">tips_and_updates</span>
-        <p class="font-label text-xs text-on-surface-variant leading-snug">${ex.cue}</p>
+        <p class="font-label text-xs text-gray-200 leading-snug">${ex.cue}</p>
       </div>`:''}
       ${ladderHTML}
-      ${step.items?`<div class="w-full relative z-10 mt-1 px-4 py-3 bg-surface-container border-l-2 overflow-y-auto" style="border-color:${accentHex};max-width:340px;max-height:34vh">
+      ${step.items?`<div class="bento-card w-full relative z-10 mt-1 px-4 py-3 overflow-y-auto" style="border-radius:18px;border-color:${accentHex}38;max-width:340px;max-height:34vh">
         ${step.items.map(t=>`<p class="font-headline text-xl leading-tight py-0.5" style="color:#e1e2e7">${t}</p>`).join('')}
       </div>`:''}
     </div>
@@ -3036,27 +3036,27 @@ function renderWorkout(){
       <div class="flex items-center justify-between px-8 py-4" style="height:88px">
 
         <button onclick="resetTimer()" class="flex flex-col items-center gap-1 active:scale-90 transition-transform">
-          <div class="w-12 h-12 flex items-center justify-center" style="background:rgba(255,255,255,0.05)">
-            <span class="material-symbols-outlined text-gray-500">replay</span>
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08)">
+            <span class="material-symbols-outlined text-gray-400">replay</span>
           </div>
-          <span class="font-label text-[8px] uppercase font-bold text-gray-600">RESET</span>
+          <span class="font-label text-[8px] uppercase font-bold text-gray-500">RESET</span>
         </button>
 
         ${hasTimer?`<button id="btn-startstop" onclick="toggleTimer()"
-          class="flex items-center justify-center active:scale-90 transition-transform"
+          class="flex items-center justify-center rounded-full active:scale-90 transition-transform"
           style="width:72px;height:72px;margin-top:-16px;background:${state.timerRunning?'linear-gradient(135deg,#690005,#93000a)':'linear-gradient(135deg,'+accentHex+','+accentHex+'cc)'};box-shadow:0 8px 24px ${accentHex}44;color:${state.timerRunning?'#ffb4ab':'#000'}">
           <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1">${state.timerRunning?"pause":"play_arrow"}</span>
         </button>`:`<button onclick="nextStep()"
-          class="flex items-center justify-center active:scale-90 transition-transform"
+          class="flex items-center justify-center rounded-full active:scale-90 transition-transform"
           style="width:72px;height:72px;margin-top:-16px;background:linear-gradient(135deg,${accentHex},${accentHex}cc);box-shadow:0 8px 24px ${accentHex}44;color:#000">
           <span class="material-symbols-outlined text-4xl" style="font-variation-settings:'FILL' 1">check</span>
         </button>`}
 
         <button onclick="nextStep()" class="flex flex-col items-center gap-1 active:scale-90 transition-transform">
-          <div class="w-12 h-12 flex items-center justify-center" style="background:${isLast?accentHex+'22':'rgba(255,255,255,0.04)'};border:1px solid ${isLast?accentHex+'66':'transparent'}">
-            <span class="material-symbols-outlined" style="color:${isLast?accentHex:'#64748b'}">${isLast?"flag":"skip_next"}</span>
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:${isLast?accentHex+'22':'rgba(255,255,255,0.06)'};border:1px solid ${isLast?accentHex+'66':'rgba(255,255,255,0.08)'}">
+            <span class="material-symbols-outlined" style="color:${isLast?accentHex:'#9aa3b2'}">${isLast?"flag":"skip_next"}</span>
           </div>
-          <span class="font-label text-[8px] uppercase font-bold" style="color:${isLast?accentHex:'#64748b'}">${isLast?"FINE":"SKIP"}</span>
+          <span class="font-label text-[8px] uppercase font-bold" style="color:${isLast?accentHex:'#9aa3b2'}">${isLast?"FINE":"SKIP"}</span>
         </button>
 
       </div>
@@ -7359,76 +7359,81 @@ function renderExtraDetail(){
 
   return `<div class="screen bg-background overflow-y-auto">
     <!-- Header -->
-    <header class="bg-background px-5 pt-10 pb-6 flex items-start gap-4">
-      <button onclick="switchTab('train')" class="p-2 mt-1">
-        <span class="material-symbols-outlined" style="color:${accentHex}">arrow_back</span>
+    <header class="bg-background px-5 pt-10 pb-5 flex items-start gap-3.5">
+      <button onclick="switchTab('train')" class="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 active:scale-90 transition-transform" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1)">
+        <span class="material-symbols-outlined" style="color:${accentHex};font-size:20px">arrow_back</span>
       </button>
-      <div class="flex-1">
-        <p class="dm-sans text-[10px] font-bold text-slate-500 tracking-widest uppercase mb-1">${isBP?"COMPLEX":isBW?"BODYWEIGHT":"EXTRA WORKOUT"}</p>
+      <div class="flex-1 min-w-0">
+        <p class="font-label text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-1">${isBP?"COMPLEX":isBW?"BODYWEIGHT":"EXTRA WORKOUT"}</p>
         <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="font-headline text-4xl leading-none" style="color:${accentHex}">${w.label}</h1>
-          ${w.kb!=null?`<span class="dm-sans text-[9px] font-bold uppercase tracking-wider px-2 py-1" style="background:${w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':w.kb==='0'?'#43A047':'#50dad1'}1a;color:${w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':w.kb==='0'?'#43A047':'#50dad1'}">${w.kb==='2'?'2 KB':w.kb==='2h'?'2 MANI':w.kb==='0'?'CORPO LIBERO':'1 KB'}</span>`:''}
+          <h1 class="font-headline text-3xl leading-none" style="color:${accentHex};font-weight:700">${w.label}</h1>
+          ${w.kb!=null?`<span class="font-label text-[10px] font-bold uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:${w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':w.kb==='0'?'#43A047':'#50dad1'}1f;color:${w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':w.kb==='0'?'#43A047':'#50dad1'};border:1px solid ${w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':w.kb==='0'?'#43A047':'#50dad1'}44">${w.kb==='2'?'2 KB':w.kb==='2h'?'2 MANI':w.kb==='0'?'CORPO LIBERO':'1 KB'}</span>`:''}
         </div>
-        ${w.desc?`<p class="dm-sans text-sm text-slate-300 mt-1.5">${w.desc}</p>`:''}
-        <p class="dm-sans text-xs text-slate-500 mt-0.5">${w.title}</p>
+        ${w.desc?`<p class="font-label text-sm text-gray-300 mt-1.5">${w.desc}</p>`:''}
+        <p class="font-label text-xs text-gray-500 mt-0.5">${w.title}</p>
       </div>
     </header>
 
-    <main class="px-5 pb-8 space-y-5">
+    <main class="px-5 pb-10 space-y-4">
 
       <!-- Meta chips -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar">
-        ${w.structure.map(([k,v])=>`<span class="bg-surface-container-high border-l-2 text-[10px] font-bold tracking-widest uppercase px-3 py-1 flex-shrink-0 whitespace-nowrap" style="border-left-color:${accentHex}">${k}: ${v}</span>`).join("")}
+      <div class="flex flex-wrap gap-2">
+        ${w.structure.map(([k,v])=>`<span class="font-label text-[11px] font-semibold px-3 py-1.5" style="border-radius:99px;background:rgba(255,255,255,0.05);border:1px solid ${accentHex}40;color:#e2e8f0"><span style="color:${accentHex}">${k}:</span> ${v}</span>`).join("")}
       </div>
 
       <!-- How -->
-      <div class="bg-surface-container-low ghost-border p-6 border-l-2" style="border-left-color:${accentHex}">
-        <p class="dm-sans text-sm text-slate-400 leading-relaxed">${w.how}</p>
+      <div class="bento-card p-5" style="border-radius:20px;background:radial-gradient(circle at 85% 15%,${accentHex}16,rgba(13,17,24,0.95) 75%);border-color:${accentHex}33">
+        <p class="font-label text-sm text-gray-300 leading-relaxed">${w.how}</p>
       </div>
 
       <!-- YouTube link -->
       ${w.yt?`<a href="${w.yt}" target="_blank"
-        class="flex items-center justify-between w-full bg-surface-container ghost-border p-5 hover:bg-surface-container-high transition-colors border-b-2" style="border-bottom-color:${accentHex}">
+        class="bento-card flex items-center justify-between w-full p-4 active:scale-[0.98] transition-transform" style="border-radius:20px;background:radial-gradient(circle at 85% 15%,${accentHex}18,rgba(13,17,24,0.95) 75%);border-color:${accentHex}44">
         <div class="flex items-center gap-3">
-          <span class="material-symbols-outlined" style="color:${accentHex};font-variation-settings:'FILL' 1">smart_display</span>
+          <span class="w-10 h-10 rounded-2xl flex items-center justify-center flex-shrink-0" style="background:${accentHex}1f;border:1px solid ${accentHex}44">
+            <span class="material-symbols-outlined" style="color:${accentHex};font-variation-settings:'FILL' 1">smart_display</span>
+          </span>
           <div>
-            <p class="font-headline text-xl tracking-wider" style="color:${accentHex}">GUARDA IL COMPLEX</p>
-            <p class="dm-sans text-[10px] text-slate-500 uppercase font-bold">Video tecnica YouTube</p>
+            <p class="font-headline text-base leading-tight" style="color:${accentHex};font-weight:700">Guarda il Complex</p>
+            <p class="font-label text-[11px] text-gray-400 mt-0.5">Video tecnica su YouTube</p>
           </div>
         </div>
-        <span class="material-symbols-outlined text-slate-600">open_in_new</span>
+        <span class="material-symbols-outlined text-gray-400">open_in_new</span>
       </a>`:""}
 
       <!-- Exercise sequence -->
       <div>
         ${k30DetailExtras(w)}
-        <p class="dm-sans text-[10px] font-bold tracking-[0.2em] text-slate-500 uppercase mb-3">SEQUENZA</p>
-        <div class="space-y-1">
-          ${w.exercises.map((e,i)=>`<div class="bg-surface-container ghost-border p-4 flex items-center gap-4">
-            <span class="font-headline text-2xl w-7 flex-shrink-0" style="color:${e.c||accentHex}">${e.n}</span>
-            <div class="flex-1">
-              <p class="font-headline text-xl tracking-wide">${e.name}${e.kb2?` <span class="dm-sans text-[9px] align-middle" style="color:#e9c176">· 2 KB</span>`:''}</p>
-              <p class="dm-sans text-xs text-slate-400 mt-0.5">${e.detail}</p>
+        <p class="font-label text-[11px] font-bold tracking-[0.18em] text-gray-400 uppercase mb-2.5">Sequenza</p>
+        <div class="space-y-2">
+          ${w.exercises.map((e,i)=>`<div class="bento-card p-3.5 flex items-center gap-3.5" style="border-radius:18px">
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center font-headline text-base flex-shrink-0" style="background:${(e.c||accentHex)}1c;border:1px solid ${(e.c||accentHex)}38;color:${e.c||accentHex};font-weight:700">${e.n}</span>
+            <div class="flex-1 min-w-0">
+              <p class="font-headline text-base leading-snug" style="font-weight:700;color:#f3f6fc">${e.name}${e.kb2?` <span class="font-label text-[10px] align-middle" style="color:#e9c176">· 2 KB</span>`:''}</p>
+              <p class="font-label text-xs text-gray-400 mt-0.5">${e.detail}</p>
             </div>
-            ${e.yt?`<a href="${e.yt}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="p-1.5 flex-shrink-0" style="color:${accentHex}"><span class="material-symbols-outlined text-xl">smart_display</span></a>`:''}
-            <span class="font-headline text-base text-slate-500 flex-shrink-0">${e.t}</span>
+            ${e.yt?`<a href="${e.yt}" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background:${accentHex}18;color:${accentHex}"><span class="material-symbols-outlined text-lg">smart_display</span></a>`:''}
+            <span class="font-label text-xs font-semibold px-2 py-1 flex-shrink-0" style="border-radius:99px;background:rgba(255,255,255,0.05);color:#9aa3b2">${e.t}</span>
           </div>`).join("")}
         </div>
       </div>
 
       <!-- Tips -->
-      ${w.tips&&w.tips.length?`<div class="bg-surface-container ghost-border p-6 border-l-2 border-l-secondary space-y-3">
-        <p class="dm-sans text-[9px] font-bold tracking-widest text-slate-500 uppercase">COACHING</p>
-        ${w.tips.map(t=>`<p class="dm-sans text-sm text-slate-400 leading-relaxed italic">• ${t}</p>`).join("")}
+      ${w.tips&&w.tips.length?`<div class="bento-card p-5 space-y-2.5" style="border-radius:20px;background:rgba(13,17,24,0.9);border-color:rgba(255,255,255,0.09)">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm" style="color:${accentHex}">tips_and_updates</span>
+          <p class="font-label text-[10px] font-bold tracking-widest text-gray-400 uppercase">Coaching</p>
+        </div>
+        ${w.tips.map(t=>`<p class="font-label text-xs text-gray-300 leading-relaxed">• ${t}</p>`).join("")}
       </div>`:""}
 
       <!-- START -->
       ${amazfitBadge('cross')}
       <button onclick="startExtraWorkout('${w.id}')"
-        class="w-full py-5 font-headline text-xl tracking-widest flex justify-between items-center group"
-        style="background:linear-gradient(135deg,${accentHex},${accentHex}99);color:#000">
-        ▶ START ${w.label.toUpperCase()}
-        <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">play_arrow</span>
+        class="w-full py-4 px-6 font-headline text-lg flex justify-between items-center active:scale-[0.98] transition-transform"
+        style="border-radius:18px;background:linear-gradient(135deg,${accentHex},${accentHex}cc);color:#05070b;font-weight:700;box-shadow:0 8px 24px ${accentHex}33">
+        <span>Inizia ${w.label}</span>
+        <span class="material-symbols-outlined">play_arrow</span>
       </button>
 
     </main>
@@ -10260,11 +10265,6 @@ function renderTrain(){
           '</div>'+
         '</div>'+
       '</div>'+
-      '<div class="grid grid-cols-3 gap-2 mb-5">'+
-        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(34,197,94,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(34,197,94,0.34)"><span class="text-base block mb-0.5">🎥</span><span class="font-label text-[11px] block font-semibold" style="color:#f3f6fc">Follow Along</span></button>'+
-        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(255,182,147,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(255,182,147,0.34)"><span class="text-base block mb-0.5">🔔</span><span class="font-label text-[11px] block font-semibold" style="color:#ffb693">Kettlebell</span></button>'+
-        '<button onclick="openSmartBuilder()" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(167,139,250,0.24),rgba(14,17,24,0.94) 70%);border-color:rgba(167,139,250,0.34)"><span class="text-base block mb-0.5">✨</span><span class="font-label text-[11px] block font-semibold" style="color:#a78bfa">Mix AI</span></button>'+
-      '</div>'+
       '<div class="mb-5">'+
         '<div class="flex items-center justify-between mb-2.5">'+
           '<h3 class="font-headline text-base" style="font-weight:700;color:#f3f6fc">Cosa alleni oggi?</h3>'+
@@ -10300,11 +10300,17 @@ function renderTrain(){
             '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">Flow · Yoga · Daily</p>'+
           '</button>'+
         '</div>'+
+      '</div>'+
+      '<div class="grid grid-cols-3 gap-2 mb-4">'+
+        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(34,197,94,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(34,197,94,0.34)"><span class="text-base block mb-0.5">🎥</span><span class="font-label text-[11px] block font-semibold" style="color:#f3f6fc">Follow Along</span></button>'+
+        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(255,182,147,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(255,182,147,0.34)"><span class="text-base block mb-0.5">🔔</span><span class="font-label text-[11px] block font-semibold" style="color:#ffb693">Kettlebell</span></button>'+
+        '<button onclick="openSmartBuilder()" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(167,139,250,0.24),rgba(14,17,24,0.94) 70%);border-color:rgba(167,139,250,0.34)"><span class="text-base block mb-0.5">✨</span><span class="font-label text-[11px] block font-semibold" style="color:#a78bfa">Mix AI</span></button>'+
       '</div>'):'';
     var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Allenamenti</h1>')+
+      quickHero+
+      '<div id="forge-pillars"></div>'+
       '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-2.5">'+pillarChips+'</div>'+
-      '<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-4">'+tagChips+'</div>'+
-      quickHero+'<div id="forge-pillars"></div>';
+      '<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-4">'+tagChips+'</div>';
     var totalShown=0;
     Object.keys(CATS).forEach(function(k){
       if(f!=="all"&&f!==k) return;
@@ -10482,16 +10488,18 @@ var FORGE_TRANS_IV = null;
 
 function forgeShowTrans(title, sub, cb){
   if(FORGE_TRANS_IV){ clearInterval(FORGE_TRANS_IV); FORGE_TRANS_IV=null; }
-  // Mostra overlay KDP riusato
   var ov = document.getElementById('forge-trans-overlay');
   if(!ov){
-    // Crea overlay al volo se non esiste
     ov = document.createElement('div');
     ov.id = 'forge-trans-overlay';
     ov.className = 'kdp-trans';
-    ov.innerHTML = '<div class="kdp-trans-name" id="forge-trans-name"></div>' +
-      '<div class="kdp-trans-sub" id="forge-trans-sub"></div>' +
-      '<div class="kdp-trans-count" id="forge-trans-count" style="font-family:\'JetBrains Mono\',\'DM Sans\',monospace;font-size:96px;font-weight:700;color:#ffb693;margin-top:32px;line-height:1">5</div>';
+    ov.style.cssText = 'background:rgba(0,0,0,0.97);backdrop-filter:blur(18px)';
+    ov.innerHTML = '<span class="font-label text-[10px] uppercase tracking-widest px-3 py-1 mb-4" style="border-radius:99px;background:rgba(200,241,105,0.14);color:#c8f169;border:1px solid rgba(200,241,105,0.3)">Preparati</span>'+
+      '<div class="kdp-trans-name" id="forge-trans-name" style="color:#f3f6fc;font-weight:700"></div>' +
+      '<div class="kdp-trans-sub" id="forge-trans-sub" style="color:#9aa3b2;margin-top:6px"></div>' +
+      '<div style="width:168px;height:168px;border-radius:999px;margin-top:32px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(200,241,105,0.16),rgba(13,17,24,0.95) 75%);border:2px solid rgba(200,241,105,0.45);box-shadow:0 0 36px rgba(200,241,105,0.2)">'+
+        '<div class="kdp-trans-count" id="forge-trans-count" style="font-family:\'JetBrains Mono\',\'DM Sans\',monospace;font-size:84px;font-weight:700;color:#c8f169;line-height:1">5</div>'+
+      '</div>';
     document.body.appendChild(ov);
   }
   document.getElementById('forge-trans-name').textContent = title;
@@ -14414,8 +14422,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.11";
+var APP_VERSION = "v2.12";
 var APP_CHANGELOG = [
+  {v:"v2.12", data:"26/12/2026", items:[
+    "Partenza Express in Allenamenti allineata 1:1 allo Scenario 1: Hero «Allenati con i Video» in cima, seguito subito da «Cosa alleni oggi?» e sotto i 3 tasti rapidi + Pilastri",
+    "Restyling Bento Glass OLED completo per Dettaglio Allenamento (es. Giorno B5, con chip non tagliati), Countdown iniziale su sfondo OLED pieno e Timer/Reps attivo (card arrotondata e pulsanti pill)"
+  ]},
   {v:"v2.11", data:"26/12/2026", items:[
     "Inseriti i 3 tasti rapidi (Follow Along, Kettlebell, Mix AI) sotto l'Hero e le immagini di copertina dark-OLED sulle 4 card di «Cosa alleni oggi?»",
     "Aggiornata cache Service Worker (forge-v2-11) per aggiornamento immediato su mobile"
