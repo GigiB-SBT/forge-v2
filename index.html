@@ -6906,7 +6906,7 @@ var LM_STEPS=[
   {t:"Poi",           ids:["LMY19","LMY16","LMY7"], note:"Video brevi (8-11') come extra o nei giorni pieni. Verticale come skill a parte."}
 ];
 var VC_COACHES=[
-  {id:'drive', name:'Google Drive',   who:'I tuoi video Drive', color:'#38bdf8'},
+  {id:'drive', name:'Google Drive',   who:'I tuoi video Drive', color:'#38bdf8', bio:'I tuoi video allenamento personali salvati su Google Drive.'},
   {id:'leo',   name:'LeoMoves',       who:'Leandro Fornito',    color:'#22c55e'},
   {id:'ss',    name:'Strength Side',  who:'Jared Kaplan',       color:'#f59e0b', pl:'LMSSP', plN:63,
    bio:'Sedute da 10 minuti che mescolano movimenti animali, forza e mobilità, spesso a tempo di musica.', motto:'“King of the 10 Minute Movement Session.”'},
@@ -6937,19 +6937,30 @@ function vcNext(cid,tipi){
 function vcSetCoach(id){ state.vcCoach=id; state.vcTipo='tutti'; render(); window.scrollTo(0,0); }
 function vcCard(w,big){
   var n=lmDoneList(w.id).length, lc=LM_LEVEL_COL[w.level]||w.color;
-  var thumb=w.ytId?'<img src="https://i.ytimg.com/vi/'+w.ytId+'/mqdefault.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;opacity:.85;min-height:'+(big?74:58)+'px">':'<div class="w-full h-full flex items-center justify-center" style="min-height:'+(big?74:58)+'px;background:linear-gradient(135deg,#0c1829,#162a45)"><span class="material-symbols-outlined" style="font-size:28px;color:#38bdf8">cloud_done</span></div>';
-  return '<div onclick="openLmDetail(\''+w.id+'\')" class="bento-card flex items-stretch gap-3 mb-2.5 overflow-hidden cursor-pointer active:scale-[0.99]">'+
-    '<div class="flex-shrink-0 relative" style="width:'+(big?132:104)+'px;background:#000">'+
-      thumb+
-      '<span class="font-label text-[10px] px-1.5 py-0.5 absolute" style="right:4px;bottom:4px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff">'+(w.min||20)+'\'</span>'+
+  var thumb=w.ytId?'<img src="https://i.ytimg.com/vi/'+w.ytId+'/mqdefault.jpg" alt="" loading="lazy" class="w-full h-full object-cover" style="opacity:.9">':'<div class="w-full h-full flex items-center justify-center" style="background:linear-gradient(135deg,#0c1829,#162a45)"><span class="material-symbols-outlined" style="font-size:28px;color:#38bdf8">cloud_done</span></div>';
+  if(big){
+    return '<div onclick="openLmDetail(\''+w.id+'\')" class="bento-card flex items-stretch gap-3 mb-2.5 overflow-hidden cursor-pointer active:scale-[0.99]">'+
+      '<div class="flex-shrink-0 relative" style="width:132px;height:78px;background:#000">'+
+        thumb+'<span class="font-label text-[10px] px-1.5 py-0.5 absolute" style="right:4px;bottom:4px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff">'+(w.min||20)+'\'</span>'+
+      '</div>'+
+      '<div class="flex-1 min-w-0 py-3 pr-2">'+
+        '<p class="font-headline text-base leading-tight" style="font-weight:700">'+escapeHtml(w.label)+'</p>'+
+        '<p class="font-label text-[11px] mt-1" style="color:'+lc+'">'+escapeHtml(w.level||'')+' · <span class="text-gray-400">'+escapeHtml(w.focus||'')+'</span></p>'+
+        '<p class="font-label text-[11px] text-gray-500 mt-1">'+(n?('Fatto '+n+(n===1?' volta':' volte')):'Non ancora fatto')+'</p>'+
+      '</div>'+
+      '<span class="material-symbols-outlined text-gray-500 text-sm self-center pr-3">chevron_right</span>'+
+    '</div>';
+  }
+  return '<button onclick="openLmDetail(\''+w.id+'\')" class="bento-card overflow-hidden text-left flex flex-col justify-between active:scale-[0.97] transition-transform">'+
+    '<div class="relative w-full" style="height:86px;background:#000">'+thumb+
+      '<span class="font-label text-[10px] px-1.5 py-0.5 absolute" style="right:6px;bottom:6px;border-radius:6px;background:rgba(0,0,0,.8);color:#fff">'+(w.min||20)+'\'</span>'+
+      '<span class="w-2 h-2 rounded-full absolute" style="left:7px;top:7px;background:'+lc+'"></span>'+
     '</div>'+
-    '<div class="flex-1 min-w-0 py-3 pr-2">'+
-      '<p class="font-headline text-base leading-tight" style="font-weight:600">'+escapeHtml(w.label)+'</p>'+
-      '<p class="font-label text-[11px] mt-1" style="color:'+lc+'">'+escapeHtml(w.level||'')+' · <span class="text-gray-400">'+escapeHtml(w.focus||'')+'</span></p>'+
-      '<p class="font-label text-[11px] text-gray-500 mt-1">'+(n?('Fatto '+n+(n===1?' volta':' volte')):'Non ancora fatto')+'</p>'+
+    '<div class="p-2.5 w-full">'+
+      '<p class="font-headline text-xs leading-tight" style="font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+escapeHtml(w.label)+'</p>'+
+      '<p class="font-label text-[10px] text-gray-400 mt-1 truncate">'+(n?('✓ '+n+'×'):escapeHtml(w.level||''))+'</p>'+
     '</div>'+
-    '<span class="material-symbols-outlined text-gray-500 text-sm self-center pr-3">chevron_right</span>'+
-  '</div>';
+  '</button>';
 }
 // Riga "alternativa video" nella Daily routine
 function vcAltLine(id,sec){
@@ -9585,26 +9596,20 @@ function renderTrain(){
       var catId=e[0],cat=e[1];
       var wks=EXTRA_WORKOUTS.filter(function(w){return cat.ids.includes(w.id);});
       var isOpen=state.plan.openAcc===catId;
-      return '<div class="mb-2">'+
-        '<button onclick="toggleAcc(\''+catId+'\')"'+
-          ' class="w-full flex justify-between items-center p-4 bg-surface-container ghost-border border-l-2 active:scale-[0.99]"'+
-          ' style="border-left-color:'+cat.color+'">'+
-          '<div>'+
-            '<span class="font-headline text-lg tracking-wide">'+cat.label+'</span>'+
-            '<span class="font-label text-[9px] text-gray-600 ml-2">'+wks.length+' workout</span>'+
+      return '<div class="mb-3">'+
+        '<button onclick="toggleAcc(\''+catId+'\')" class="w-full flex justify-between items-center p-3.5 bento-card active:scale-[0.99]" style="border-radius:16px">'+
+          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:'+cat.color+'"></span>'+
+            '<span class="font-headline text-base" style="font-weight:700">'+cat.label+'</span>'+
+            '<span class="font-label text-[11px] text-gray-400">· '+wks.length+'</span>'+
           '</div>'+
-          '<span class="material-symbols-outlined text-gray-500 text-sm" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+          '<span class="material-symbols-outlined text-gray-400 text-base" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
         '</button>'+
-        (isOpen?'<div class="space-y-px">'+
-          wks.map(function(w){return '<div onclick="openExtraDetail(\''+w.id+'\')"'+
-            ' class="flex items-center gap-3 p-4 bg-surface-container-low cursor-pointer active:bg-surface-container">'+
-            '<div class="w-0.5 self-stretch rounded-full" style="background:'+cat.color+'"></div>'+
-            '<div class="flex-1 min-w-0">'+
-              '<p class="font-headline text-base leading-none" style="color:'+cat.color+'">'+w.label+'</p>'+
-              '<p class="font-label text-[9px] text-gray-500 mt-0.5">'+w.meta+'</p>'+
-            '</div>'+
-            '<span class="material-symbols-outlined text-gray-700 text-sm">chevron_right</span>'+
-          '</div>';}).join('')+
+        (isOpen?'<div class="grid grid-cols-2 gap-2.5 mt-2.5">'+
+          wks.map(function(w){return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:112px;background:radial-gradient(circle at 85% 15%, '+cat.color+'1f, rgba(14,17,24,0.94) 70%)">'+
+            '<span class="font-label text-[10px] px-2 py-0.5 self-start" style="border-radius:99px;background:'+cat.color+'1f;color:'+cat.color+'">'+w.id+'</span>'+
+            '<div class="mt-2"><p class="font-headline text-sm leading-tight" style="font-weight:700">'+w.label+'</p>'+
+              '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+w.meta+'</p></div>'+
+          '</button>';}).join('')+
         '</div>':'')+
       '</div>';
     }).join('');
@@ -9616,32 +9621,26 @@ function renderTrain(){
     return BP_LEVELS.map(function(lv){
       var wks=bpAll.filter(function(w){return lv.ids.includes(w.id);});
       var isOpen=state.plan.openAcc===lv.label;
-      return '<div class="mb-2">'+
-        '<button onclick="toggleAcc(\''+lv.label+'\')"'+
-          ' class="w-full flex justify-between items-center p-4 bg-surface-container ghost-border border-l-2 active:scale-[0.99]"'+
-          ' style="border-left-color:'+lv.color+'">'+
-          '<span class="font-headline text-lg">'+lv.label+'</span>'+
-          '<span class="material-symbols-outlined text-gray-500 text-sm" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+      return '<div class="mb-3">'+
+        '<button onclick="toggleAcc(\''+lv.label+'\')" class="w-full flex justify-between items-center p-3.5 bento-card active:scale-[0.99]" style="border-radius:16px">'+
+          '<div class="flex items-center gap-2"><span class="font-headline text-base" style="font-weight:700">'+lv.label+'</span>'+
+            '<span class="font-label text-[11px] text-gray-400">· '+wks.length+'</span></div>'+
+          '<span class="material-symbols-outlined text-gray-400 text-base" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
         '</button>'+
-        (isOpen?'<div class="space-y-px">'+
+        (isOpen?'<div class="grid grid-cols-2 gap-2.5 mt-2.5">'+
           wks.map(function(w){
             var kbTxt = w.kb==='2'?'2 KB':w.kb==='2h'?'2 mani':'1 KB';
             var kbCol = w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':'#50dad1';
-            return '<div onclick="openExtraDetail(\''+w.id+'\')"'+
-            ' class="flex items-center gap-3 p-4 bg-surface-container-low cursor-pointer active:bg-surface-container">'+
-            '<span class="font-headline text-base w-7 flex-shrink-0 text-center" style="color:'+lv.color+'">'+
-              String(bpAll.indexOf(w)+1).padStart(2,'0')+
-            '</span>'+
-            '<div class="flex-1 min-w-0">'+
-              '<div class="flex items-center gap-2 flex-wrap">'+
-                '<p class="font-headline text-base leading-none">'+w.label+'</p>'+
-                '<span class="font-label text-[8px] uppercase tracking-wider px-1.5 py-0.5" style="background:'+kbCol+'1a;color:'+kbCol+'">'+kbTxt+'</span>'+
+            return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:132px;background:radial-gradient(circle at 85% 15%, '+lv.color+'1c, rgba(14,17,24,0.94) 70%)">'+
+              '<div class="flex items-center justify-between gap-1 w-full mb-2">'+
+                '<span class="font-headline text-sm" style="color:'+lv.color+';font-weight:700">#'+String(bpAll.indexOf(w)+1).padStart(2,'0')+'</span>'+
+                '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+kbCol+'1a;color:'+kbCol+'">'+kbTxt+'</span>'+
               '</div>'+
-              '<p class="font-label text-[10px] text-gray-400 mt-1 leading-snug">'+(w.desc||'')+'</p>'+
-              '<p class="font-label text-[9px] text-gray-600 mt-0.5">'+(w.totalMin||20)+' min · '+((w.exercises||[]).length)+' esercizi</p>'+
-            '</div>'+
-            '<span class="material-symbols-outlined text-gray-700 text-sm">chevron_right</span>'+
-          '</div>';}).join('')+
+              '<div class="w-full"><p class="font-headline text-sm leading-tight truncate" style="font-weight:700">'+w.label+'</p>'+
+                '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+(w.desc||'')+'</p>'+
+                '<p class="font-label text-[10px] text-gray-500 mt-1.5">'+(w.totalMin||20)+'\' · '+((w.exercises||[]).length)+' es.</p></div>'+
+            '</button>';
+          }).join('')+
         '</div>':'')+
       '</div>';
     }).join('');
@@ -9905,10 +9904,10 @@ function renderTrain(){
   // ── TAB LEOMOVES (video allenamenti su Google Drive) ──────────────
   function tabLeoMoves(){
     var on=VC_COACHES.filter(function(c){return !forgeOff('vc-'+c.id);});
-    if(!on.length) return '<p class="font-label text-sm text-gray-400 p-4">Tutti i coach sono spenti. Riaccendili in Set › Sezioni attive.</p>';
+    if(!on.length) return '<p class="font-label text-sm text-gray-400 p-4">Tutti i coach sono spenti. Riaccendili in Profilo › Sezioni attive.</p>';
     var cid=state.vcCoach||'leo'; if(!on.some(function(c){return c.id===cid;})) cid=on[0].id;
-    var chips='<div class="flex flex-wrap gap-2 mb-4">'+on.map(function(c){ var sel=c.id===cid;
-      return '<button onclick="vcSetCoach(\''+c.id+'\')" class="px-3 font-label text-[13px] active:scale-95" style="min-height:40px;border:1px solid '+(sel?c.color:'rgba(255,255,255,0.12)')+';color:'+(sel?c.color:'#9aa3b2')+';background:'+(sel?c.color+'1a':'transparent')+'">'+c.name+'</button>'; }).join('')+'</div>';
+    var chips='<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+on.map(function(c){ var sel=c.id===cid;
+      return '<button onclick="vcSetCoach(\''+c.id+'\')" class="flex-shrink-0 px-3.5 py-2 font-label text-[12px] active:scale-95" style="border-radius:99px;font-weight:'+(sel?700:500)+';border:1px solid '+(sel?c.color:'rgba(255,255,255,0.12)')+';color:'+(sel?'#0A0E14':'#9aa3b2')+';background:'+(sel?c.color:'#131B27')+'">'+c.name+'</button>'; }).join('')+'</div>';
     return chips+(cid==='leo'?tabLeo():tabCoach(cid));
   }
   function tabCoach(cid){
@@ -9916,7 +9915,7 @@ function renderTrain(){
     var plw=c.pl?getLmById(c.pl):null;
     var h='<div class="p-4 mb-4" style="background:'+C+'0d;border-left:2px solid '+C+'">'+
       '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-1.5" style="color:'+C+'">'+c.name.toUpperCase()+(c.who?' · '+c.who.toUpperCase():'')+'</p>'+
-      '<p class="font-label text-[11px] text-gray-400 leading-relaxed">'+c.bio+'</p>'+
+      '<p class="font-label text-[11px] text-gray-400 leading-relaxed">'+(c.bio||'')+'</p>'+
       (c.motto?'<p class="font-label text-[10px] mt-2" style="color:'+C+'">'+c.motto+'</p>':'')+
       '<p class="font-label text-[10px] text-gray-500 mt-2">'+L.length+' video verificati'+(plw?' · playlist ufficiale da '+c.plN:'')+'</p>'+
     '</div>';
@@ -9933,7 +9932,7 @@ function renderTrain(){
       if(t!=='tutti'&&t!==x[0]) return;
       var gl=L.filter(function(w){return w.tipo===x[0];}).sort(function(a,b){return a.min-b.min;});
       if(!gl.length) return;
-      h+='<p class="font-label text-[10px] uppercase tracking-widest mt-3 mb-2" style="color:'+x[2]+'">'+x[1]+' · '+gl.length+'</p>'+gl.map(function(w){return vcCard(w,false);}).join('');
+      h+='<p class="font-label text-[11px] uppercase tracking-widest mt-4 mb-2" style="color:'+x[2]+'">'+x[1]+' · '+gl.length+'</p><div class="grid grid-cols-2 gap-2.5">'+gl.map(function(w){return vcCard(w,false);}).join('')+'</div>';
     });
     if(plw&&t==='tutti'){
       var pn=lmDoneList(plw.id).length;
@@ -10010,7 +10009,7 @@ function renderTrain(){
       var gl=list.filter(function(w){return g[1].indexOf(w.level)>=0;}).sort(function(a,b){return a.min-b.min;});
       if(!gl.length) return;
       h+='<p class="font-label text-[10px] uppercase tracking-widest mt-3 mb-2" style="color:'+(LM_LEVEL_COL[g[0]]||G)+'">'+g[0]+' · '+gl.length+'</p>';
-      h+=gl.map(function(w){return card(w,false);}).join('');
+      h+=gl.map(function(w){return vcCard(w,false);}).join('');
     });
     if(pl&&f==='tutti'){
       var pn=lmDoneList(pl.id).length;
@@ -10052,31 +10051,22 @@ function renderTrain(){
       '<p class="font-label text-[10px] leading-relaxed" style="color:#38bdf8">⚡ Deve lasciarti piu coordinato, non solo piu stanco.</p>'+
     '</div>';
 
+    h+='<div class="grid grid-cols-2 gap-2.5">';
     WF_IDS.forEach(function(id){
       var w=getExtraById(id);
       if(!w) return;
       var kbTxt = w.kb==='0'?'Corpo libero':w.kb==='2'?'2 KB':'1 KB';
-      h+='<div onclick="openExtraDetail(\''+id+'\')" class="mb-2 cursor-pointer active:scale-[0.99] transition-transform"'+
-        ' style="border-left:2px solid '+w.color+';background:rgba(255,255,255,0.02);border-top:1px solid rgba(90,65,54,0.2);border-right:1px solid rgba(90,65,54,0.2);border-bottom:1px solid rgba(90,65,54,0.2)">'+
-        '<div class="p-4">'+
-          '<div class="flex justify-between items-start mb-1">'+
-            '<div class="min-w-0 flex-1">'+
-              '<div class="flex items-center gap-2 flex-wrap mb-0.5">'+
-                '<span class="font-headline text-lg leading-none">'+w.emoji+' '+w.label+'</span>'+
-                '<span class="font-label text-[8px] uppercase tracking-wider px-1.5 py-0.5" style="background:'+w.color+'1a;color:'+w.color+'">'+kbTxt+'</span>'+
-              '</div>'+
-              '<p class="font-label text-[10px] text-gray-400 leading-snug">'+w.desc+'</p>'+
-            '</div>'+
-            '<span class="material-symbols-outlined text-gray-700 text-sm flex-shrink-0 ml-2">chevron_right</span>'+
-          '</div>'+
-          '<div class="flex gap-3 mt-2">'+
-            '<span class="font-label text-[9px] text-gray-600">'+w.totalMin+' min</span>'+
-            '<span class="font-label text-[9px] text-gray-600">'+w.exercises.length+' esercizi</span>'+
-          '</div>'+
+      h+='<button onclick="openExtraDetail(\''+id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:136px;background:radial-gradient(circle at 85% 15%, '+w.color+'22, rgba(14,17,24,0.94) 70%)">'+
+        '<div class="flex items-center justify-between w-full mb-2">'+
+          '<span class="text-xl">'+w.emoji+'</span>'+
+          '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+w.color+'1f;color:'+w.color+'">'+kbTxt+'</span>'+
         '</div>'+
-      '</div>';
+        '<div class="w-full"><p class="font-headline text-sm leading-tight truncate" style="font-weight:700">'+w.label+'</p>'+
+          '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+w.desc+'</p>'+
+          '<p class="font-label text-[10px] text-gray-500 mt-1.5">'+w.totalMin+'\' · '+w.exercises.length+' es.</p></div>'+
+      '</button>';
     });
-
+    h+='</div>';
     // Settimana tipo
     h+='<div class="p-4 mt-4" style="background:rgba(255,255,255,0.02);border:1px solid rgba(90,65,54,0.25)">'+
       '<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-3">SETTIMANA TIPO</p>';
@@ -10112,33 +10102,20 @@ function renderTrain(){
       '<p class="font-label text-[11px] text-gray-400 leading-relaxed mb-2">Sequenze continue di movimenti con il kettlebell, senza mai posare l\'attrezzo. Si passa da un esercizio all\'altro in modo fluido, come una coreografia.</p>'+
       '<p class="font-label text-[10px] leading-relaxed" style="color:#50dad1">⚡ Regola d\'oro: meglio lento e pulito che veloce e sporco.</p>'+
     '</div>';
+    h+='<div class="grid grid-cols-2 gap-2.5">';
     FLOWS.forEach(function(f){
       var totMin=Math.round((f.durataRound*f.roundsMin + f.rest*(f.roundsMin-1))/60);
-      h+='<div onclick="openFlowDetail(\''+f.id+'\')" class="mb-2 cursor-pointer active:scale-[0.99] transition-transform" style="border-left:2px solid '+f.color+';background:rgba(255,255,255,0.02);border-top:1px solid rgba(90,65,54,0.2);border-right:1px solid rgba(90,65,54,0.2);border-bottom:1px solid rgba(90,65,54,0.2)">'+
-        '<div class="p-4">'+
-          '<div class="flex justify-between items-start mb-1">'+
-            '<div class="min-w-0 flex-1">'+
-              '<div class="flex items-center gap-2 mb-0.5">'+
-                '<span class="font-headline text-xl leading-none" style="color:'+f.color+'">'+f.id+'</span>'+
-                '<span class="font-headline text-xl leading-none">'+f.nome+'</span>'+
-              '</div>'+
-              '<p class="font-label text-[10px] text-gray-500">'+f.sottotitolo+'</p>'+
-            '</div>'+
-            '<span class="material-symbols-outlined text-gray-700 text-sm flex-shrink-0 ml-2">chevron_right</span>'+
-          '</div>'+
-          '<div class="flex flex-wrap gap-1 mt-2 mb-2">'+
-            f.focus.map(function(t){return '<span class="font-label text-[8px] uppercase tracking-wider px-1.5 py-0.5" style="background:'+f.color+'14;color:'+f.color+'">'+t+'</span>';}).join('')+
-          '</div>'+
-          '<div class="flex gap-4">'+
-            '<span class="font-label text-[9px] text-gray-600">'+f.durataRound+'s round</span>'+
-            '<span class="font-label text-[9px] text-gray-600">'+f.roundsMin+'-'+f.roundsMax+' round</span>'+
-            '<span class="font-label text-[9px] text-gray-600">~'+totMin+' min</span>'+
-            '<span class="font-label text-[9px] ml-auto" style="color:'+f.color+'">'+f.livello+'</span>'+
-          '</div>'+
+      h+='<button onclick="openFlowDetail(\''+f.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:142px;background:radial-gradient(circle at 85% 15%, '+f.color+'22, rgba(14,17,24,0.94) 70%)">'+
+        '<div class="flex items-center justify-between w-full mb-2">'+
+          '<span class="font-headline text-sm px-2 py-0.5" style="border-radius:99px;background:'+f.color+'22;color:'+f.color+';font-weight:700">'+f.id+'</span>'+
+          '<span class="font-label text-[10px] text-gray-400">~'+totMin+'\'</span>'+
         '</div>'+
-      '</div>';
+        '<div class="w-full"><p class="font-headline text-sm leading-tight" style="font-weight:700">'+f.nome+'</p>'+
+          '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+f.sottotitolo+'</p>'+
+          '<p class="font-label text-[10px] mt-1.5" style="color:'+f.color+'">'+f.livello+'</p></div>'+
+      '</button>';
     });
-    // Tabella scelta
+    h+='</div>';
     h+='<div class="p-4 mt-4" style="background:rgba(255,255,255,0.02);border:1px solid rgba(90,65,54,0.25)">'+
       '<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-3">QUALE FLOW SCEGLIERE</p>';
     [['Energico, voglio variare','FL1','#ffb693'],
@@ -14341,8 +14318,11 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.6";
+var APP_VERSION = "v2.7";
 var APP_CHANGELOG = [
+  {v:"v2.7", data:"26/12/2026", items:[
+    "Griglia Bento Glass OLED a 2 colonne estesa a tutti i sottomenù di Allenamenti: Complex, Extra, Flow, Wing Foil e Video Coach (con thumbnail 16:9)"
+  ]},
   {v:"v2.6", data:"26/12/2026", items:[
     "Allenamenti ora apre sempre la scheda generale (Catalogo) invece del Macrociclo",
     "Scheda pacchetti completamente ridisegnata in griglia Bento Glass OLED a 2 colonne con badge conteggio, icone colorate e gruppi compattabili"
