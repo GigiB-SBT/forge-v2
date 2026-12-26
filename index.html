@@ -12293,7 +12293,14 @@ function forgeToggleDay(js){
   var idx=days.indexOf(js);
   if(idx>=0){days.splice(idx,1);}else{days.push(js);}
   FORGE_PROFILE.trainingDays=days;
-  saveForgeProfile();render();
+  saveForgeProfile();
+  if(days.length){
+    SM_STATE.selectedDays = days.map(function(j){ return (j+6)%7; }).sort(function(a,b){return a-b;});
+    smRebalanceSlotsToDays();
+    smGenerateLocal(true);
+    if(FORGE_AI_RESULT && FORGE_AI_RESULT._smartMix) smActivatePlan(true);
+  }
+  render();
 }
 
 function renderMorningSuggestion(){
@@ -13794,16 +13801,11 @@ function smBuildWeek(weekIdx, prevUsed){
     else if(easy.length) ordered.push(easy.shift());
     else if(hard.length) ordered.push(hard.shift());
   }
-  var spreadMap = {
-    1:[0], 2:[0,3], 3:[0,2,4], 4:[0,1,3,5], 5:[0,1,3,4,6], 6:[0,1,2,3,4,5], 7:[0,1,2,3,4,5,6]
-  };
-  var sel = Array.isArray(SM_STATE.selectedDays) && SM_STATE.selectedDays.length ? SM_STATE.selectedDays.slice().sort(function(a,b){return a-b;}) : (spreadMap[ordered.length]||[]);
-  // Se l'utente ha scelto N giorni ma ha M workout: usa esattamente i giorni scelti (e taglia o estende se diversi)
-  var idxs = sel.slice(0, ordered.length);
-  if(idxs.length < ordered.length){
-    for(var fi=0; fi<7 && idxs.length<ordered.length; fi++){ if(idxs.indexOf(fi)<0) idxs.push(fi); }
-    idxs.sort(function(a,b){return a-b;});
-  }
+  var sel = Array.isArray(SM_STATE.selectedDays) && SM_STATE.selectedDays.length
+    ? SM_STATE.selectedDays.slice().sort(function(a,b){return a-b;})
+    : [1,3,5,6];
+  var idxs = sel.slice();
+  if(ordered.length > idxs.length) ordered = ordered.slice(0, idxs.length);
   var weekDays = [];
   for(var d=0; d<7; d++){
     var pos = idxs.indexOf(d);
@@ -13926,7 +13928,7 @@ function smSetGoal(id){ SM_STATE.goal = id; smGenerateLocal(); }
 function smSetMin(v){ SM_STATE.targetMin = +v || 20; smGenerateLocal(); }
 function smSetWeek(i){ SM_STATE.activeWeek = i; smSave(); render(); }
 function smToggleDay(di){
-  if(!Array.isArray(SM_STATE.selectedDays)) SM_STATE.selectedDays = [0,1,3,4,6];
+  if(!Array.isArray(SM_STATE.selectedDays)) SM_STATE.selectedDays = [1,3,5,6];
   var idx = SM_STATE.selectedDays.indexOf(di);
   if(idx>=0){
     if(SM_STATE.selectedDays.length<=1){ showToast('Lascia almeno 1 giorno attivo','err',1800); return; }
@@ -13935,7 +13937,18 @@ function smToggleDay(di){
     SM_STATE.selectedDays.push(di);
     SM_STATE.selectedDays.sort(function(a,b){return a-b;});
   }
+  smRebalanceSlotsToDays();
   smGenerateLocal();
+}
+function smOpenDay(weekIdx, dayIdx){
+  if(!SM_STATE.planWeeks || !SM_STATE.planWeeks[weekIdx]) return;
+  var d = SM_STATE.planWeeks[weekIdx].days[dayIdx];
+  if(!d || d._isRest) return;
+  if(d.lmId){ openLmDetail(d.lmId); return; }
+  var act = aiWorkoutToAction(d.workout);
+  if(act && act.action){
+    try{ eval(act.action); }catch(e){ state.trainSubTab=null; switchTab('train'); }
+  }
 }
 function smDeactivatePlan(){
   FORGE_AI_RESULT = null;
@@ -13956,11 +13969,32 @@ function smNextWorkoutText(){
   }
   return '';
 }
+function smRebalanceSlotsToDays(){
+  var target = (SM_STATE.selectedDays||[]).length || 4;
+  var keys = Object.keys(SM_STATE.slots||{});
+  var sum = smSlotSum();
+  while(sum > target){
+    var maxK = keys.reduce(function(best,k){ return (+SM_STATE.slots[k]||0) > (+SM_STATE.slots[best]||0) ? k : best; }, keys[0]);
+    if(!maxK || (+SM_STATE.slots[maxK]||0)<=0) break;
+    SM_STATE.slots[maxK] = (+SM_STATE.slots[maxK]||0) - 1;
+    sum--;
+  }
+  while(sum < target){
+    var pref = keys.find(function(k){ return (+SM_STATE.slots[k]||0)>0; }) || 'leo';
+    SM_STATE.slots[pref] = (+SM_STATE.slots[pref]||0) + 1;
+    sum++;
+  }
+  SM_STATE.days = target;
+}
 function smAdjSlot(srcId, delta){
+  var maxDays = (SM_STATE.selectedDays||[]).length || 4;
   var cur = +SM_STATE.slots[srcId]||0;
-  var next = Math.max(0, Math.min(6, cur + delta));
+  var next = Math.max(0, Math.min(7, cur + delta));
   if(next===cur) return;
-  if(delta>0 && smSlotSum()>=7){ showToast('Massimo 7 sedute a settimana','err',1800); return; }
+  if(delta>0 && smSlotSum()>=maxDays){
+    showToast('Hai '+maxDays+' giorni selezionati sopra: aggiungi prima un giorno','err',2400);
+    return;
+  }
   SM_STATE.slots[srcId] = next;
   SM_STATE.days = smSlotSum();
   smGenerateLocal();
@@ -13972,6 +14006,8 @@ function smApplyPreset(pid){
   SM_STATE.days = p.days;
   SM_STATE.targetMin = p.targetMin;
   SM_STATE.slots = Object.assign({}, p.slots);
+  var spread = {4:[1,3,5,6], 5:[0,1,3,4,6]};
+  SM_STATE.selectedDays = (spread[p.days]||[0,1,3,4,6]).slice();
   SM_STATE.activeWeek = 0;
   smGenerateLocal();
   showToast('Preset applicato: '+p.label,'ok',1800);
@@ -14042,7 +14078,16 @@ async function smGenerateWithGemini(){
 }
 
 function openSmartBuilder(){
-  if(!SM_STATE.planWeeks) smGenerateLocal(true);
+  if(!Array.isArray(SM_STATE.selectedDays) || !SM_STATE.selectedDays.length){
+    var pd = (FORGE_PROFILE && FORGE_PROFILE.trainingDays) || [2,4,6,0];
+    SM_STATE.selectedDays = pd.map(function(j){ return (j+6)%7; }).sort(function(a,b){return a-b;});
+  }
+  if(smSlotSum() !== SM_STATE.selectedDays.length){
+    smRebalanceSlotsToDays();
+    smGenerateLocal(true);
+  } else if(!SM_STATE.planWeeks){
+    smGenerateLocal(true);
+  }
   state.tab = 'smart-builder';
   render();
   window.scrollTo(0,0);
@@ -14143,7 +14188,7 @@ function renderSmartBuilder(){
       '</div>'+
 
       '<div class="p-4 mb-4" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
-        '<div class="flex items-center justify-between mb-3"><p class="font-headline text-base">Mix Coach & Programmi</p><span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+smSlotSum()+' / 7 gg</span></div>'+
+        '<div class="flex items-center justify-between mb-3"><p class="font-headline text-base">Mix Coach & Programmi</p><span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+smSlotSum()+' / '+((SM_STATE.selectedDays||[]).length||4)+' gg</span></div>'+
         '<div class="space-y-2.5">'+
         SM_SOURCES.map(function(s){
           var cnt = +SM_STATE.slots[s.id]||0;
@@ -14171,13 +14216,13 @@ function renderSmartBuilder(){
       '</div>'+
       '<div class="space-y-2 mb-5">'+
         wk.days.map(function(d,di){
-          return '<div class="flex items-center gap-3 p-3" style="border-radius:12px;background:#131B27;border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+(d._isRest?'rgba(255,255,255,0.12)':(d.color||'#c8f169'))+'">'+
+          return '<div '+(d._isRest?'':'onclick="smOpenDay('+wIdx+','+di+')" ')+'class="flex items-center gap-3 p-3 '+(d._isRest?'opacity-70':'cursor-pointer active:scale-[0.99]')+'" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07);border-left:3px solid '+(d._isRest?'rgba(255,255,255,0.12)':(d.color||'#c8f169'))+'">'+
             '<div class="w-10 flex-shrink-0"><p class="font-label text-[11px] uppercase text-gray-400">'+SM_DAYS_SHORT[di]+'</p></div>'+
             '<div class="flex-1 min-w-0">'+
               '<p class="font-headline text-sm leading-tight truncate '+(d._isRest?'text-gray-500':'')+'">'+escapeHtml(d.label)+'</p>'+
-              '<p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">'+escapeHtml(d.intensita||'')+(d.min?' · '+d.min+'\'':'')+'</p>'+
+              '<p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">'+escapeHtml(d.intensita||'')+(d.min?' · '+d.min+'\'':'')+(d._isRest?'':' · tocca per aprire')+'</p>'+
             '</div>'+
-            (d._isRest?'':'<button onclick="smSwapDay('+wIdx+','+di+')" class="w-9 h-9 rounded-full flex items-center justify-center active:scale-90" style="background:rgba(255,255,255,0.06)"><span class="material-symbols-outlined text-gray-300" style="font-size:18px">sync</span></button>')+
+            (d._isRest?'':'<button onclick="event.stopPropagation();smSwapDay('+wIdx+','+di+')" class="w-9 h-9 rounded-full flex items-center justify-center active:scale-90 flex-shrink-0" style="background:rgba(255,255,255,0.07)"><span class="material-symbols-outlined text-gray-300" style="font-size:18px">sync</span></button>')+
           '</div>';
         }).join('')+
       '</div>'+
@@ -14202,8 +14247,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.2";
+var APP_VERSION = "v2.3";
 var APP_CHANGELOG = [
+  {v:"v2.3", data:"26/12/2026", items:[
+    "Fix coerenza giorni: Piano Mix AI ora rispetta al 100% solo i giorni selezionati (e si sincronizza con Impostazioni), ribilanciando automaticamente gli slot dei coach",
+    "Anteprima Settimana interattiva: tocca qualsiasi giorno del piano per aprire subito il dettaglio e il video del workout"
+  ]},
   {v:"v2.2", data:"26/12/2026", items:[
     "Nuovo design Bento Glass OLED (Opzione B): sfondo nero puro #000000, anelli attività nell'header, griglia Bento 2 colonne (Mix AI + Respiro con onda ciano), hero card video full-bleed e tile compatti Mattino/Sera",
     "Bottom bar flottante OLED Glass con stato attivo ciano #38bdf8"
