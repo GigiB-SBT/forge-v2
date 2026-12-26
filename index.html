@@ -230,9 +230,10 @@ try{ if(FORGE_THEME_PREF==='auto'&&window.matchMedia) matchMedia('(prefers-color
   .glow-bp   { background: radial-gradient(circle, rgba(255, 180, 171, 0.15) 0%, transparent 70%); }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   /* App shell */
-  body { min-height: 100dvh; font-family: 'DM Sans', sans-serif; }
+  body { min-height: 100dvh; font-family: 'DM Sans', sans-serif; background-image: radial-gradient(ellipse 90% 35% at 50% 0%, rgba(200,241,105,0.06), transparent 70%); }
   #app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
-  .screen { display: flex; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 72px; }
+  .screen { display: flex; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 96px; animation: forgeFade .18s ease-out; }
+  @keyframes forgeFade { from { opacity: 0.7; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   /* SVG ring timer */
   @keyframes pulse-red{0%,100%{opacity:1;}50%{opacity:0.5;}}
   .countdown-pulse{animation:pulse-red 0.5s ease;}
@@ -262,16 +263,16 @@ try{ if(FORGE_THEME_PREF==='auto'&&window.matchMedia) matchMedia('(prefers-color
   ::-webkit-scrollbar{width:3px;}
   ::-webkit-scrollbar-thumb{background:#1C2A38;}
   /* Kinetic Prestige utilities */
-  .ghost-border{border:1px solid rgba(255,255,255,0.08);border-radius:16px;}
-  .bg-surface-container{border-radius:16px;}
-  .bg-surface-container-high{border-radius:12px;}
+  .ghost-border{border:1px solid rgba(255,255,255,0.07);border-radius:20px;}
+  .bg-surface-container{border-radius:20px;}
+  .bg-surface-container-high{border-radius:14px;}
   .screen header h1{font-weight:700;letter-spacing:-0.02em;}
   .screen button{border-radius:12px;}
   .screen input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),.screen textarea,.screen select{border-radius:10px;}
   .dm-sans{font-family:'DM Sans',sans-serif;}
   .bebas{font-family:'DM Sans',sans-serif;}
   .font-headline{font-weight:400;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;}
-  .page-pad{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));}
+  .page-pad{padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:calc(104px + env(safe-area-inset-bottom,0px));}
   /* testo minimo leggibile */
   .text-\[8px\],.text-\[9px\],.text-\[10px\]{font-size:11px !important;}
   /* grigi con contrasto sufficiente sul fondo scuro */
@@ -1085,13 +1086,11 @@ function navHTML(active){
     {id:"log",      icon:"receipt_long",   label:"Log"},
     {id:"settings", icon:"person",         label:"Set"},
   ];
-  return `<nav class="fixed bottom-0 z-50 w-full max-w-[480px] flex justify-around items-center px-2"
-    style="left:50%;transform:translateX(-50%);border-top:1px solid rgba(255,255,255,0.08);border-radius:20px 20px 0 0;padding-top:6px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));background:rgba(12,17,26,0.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)">
+  return `<nav class="fixed z-50 flex justify-around items-center px-2"
+    style="left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);max-width:456px;border-radius:28px;border:1px solid rgba(255,255,255,0.1);padding:6px 8px;background:rgba(16,23,34,0.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 12px 32px rgba(0,0,0,0.45)">
     ${tabs.map(t=>{var on=active===t.id; return `<button onclick="navTo('${t.id}')"
-      class="flex-1 flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:52px;color:${on?'#c8f169':'#7d889a'}">
-      <span class="flex items-center justify-center px-3.5 py-1" style="border-radius:99px;background:${on?'rgba(200,241,105,0.14)':'transparent'}">
-        <span class="material-symbols-outlined leading-none" style="font-size:21px;${on?"font-variation-settings:'FILL' 1":""}">${t.icon}</span>
-      </span>
+      class="flex-1 flex flex-col items-center justify-center active:scale-95 transition-all" style="min-height:48px;border-radius:22px;background:${on?'rgba(200,241,105,0.14)':'transparent'};color:${on?'#c8f169':'#8a95a8'}">
+      <span class="material-symbols-outlined leading-none" style="font-size:21px;${on?"font-variation-settings:'FILL' 1":""}">${t.icon}</span>
       <span class="font-label mt-0.5" style="font-size:11px;font-weight:${on?700:500}">${t.label}</span>
     </button>`;}).join("")}
   </nav>`;
@@ -2864,7 +2863,7 @@ function renderHome(){
     '<main class="px-5 pt-3 pb-4">'+
       '<div class="flex items-start justify-between mb-4">'+
         '<div>'+
-          '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400">'+GG[now.getDay()]+' '+now.getDate()+' '+MM[now.getMonth()]+'</p>'+
+          '<p class="font-label text-[12px] text-gray-400">'+(now.getHours()<12?'Buongiorno':now.getHours()<18?'Buon pomeriggio':'Buonasera')+' · '+GG[now.getDay()]+' '+now.getDate()+' '+MM[now.getMonth()]+'</p>'+
           '<h1 class="font-headline text-3xl leading-none mt-1" style="font-weight:700">Oggi</h1>'+
         '</div>'+
         '<div class="flex items-center gap-2">'+
@@ -3190,10 +3189,10 @@ function renderLog(){
     {id:"stats",   label:"Stats"},
     {id:"salute",  label:"Salute"},
   ];
-  const subNav=`<div class="flex gap-2 mb-8">
+  const subNav=`<div class="flex p-1 mb-6" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.08)">
     ${logTabs.map(t=>`<button onclick="state.logSub='${t.id}';render()"
-      class="flex-1 py-2.5 font-headline text-base tracking-widest uppercase active:scale-95 transition-transform"
-      style="${logSub===t.id?'background:#ffb693;color:#351000':'border:1px solid rgba(90,65,54,0.4);color:#64748b;background:transparent'}">${t.label}</button>`).join("")}
+      class="flex-1 py-2 font-label text-[13px] active:scale-95 transition-all"
+      style="border-radius:99px;font-weight:${logSub===t.id?700:500};${logSub===t.id?'background:#c8f169;color:#0A0E14':'color:#9aa3b2;background:transparent'}">${t.label}</button>`).join("")}
   </div>`;
 
   // ══ SESSIONI ══
@@ -3220,18 +3219,29 @@ function renderLog(){
     const KPhex={A:"#ffb693",B:"#e9c176",C:"#50dad1"};
     const EXT_C={"Camminata":"#a3be6b","Salto della corda":"#f472b6","Calisthenics":"#50dad1","Corsa":"#ffb693","SUP":"#06b6d4","Wing Foil":"#38bdf8","Yoga":"#8b5cf6","Ciclismo":"#e9c176","Nuoto":"#0891b2","Calcio":"#22c55e","Altro":"#64748b"};
 
-    const filterBar=`<div class="flex flex-wrap gap-2 mb-5">
+    const wkSummary = homeWeek();
+    const logKpi = `<div class="grid grid-cols-2 gap-2.5 mb-4">
+      <div class="p-3.5" style="border-radius:18px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">
+        <p class="font-label text-[11px] text-gray-400">Sedute registrate</p>
+        <p class="font-headline text-2xl leading-tight mt-0.5">${allSessions.length}</p>
+      </div>
+      <div class="p-3.5" style="border-radius:18px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">
+        <p class="font-label text-[11px] text-gray-400">Questa settimana</p>
+        <p class="font-headline text-2xl leading-tight mt-0.5" style="color:#c8f169">${wkSummary.mins}' <span class="font-label text-xs text-gray-400">(${wkSummary.n} gg)</span></p>
+      </div>
+    </div>`;
+    const filterBar=logKpi+`<div class="flex flex-wrap items-center gap-2 mb-5">
       ${[{id:"all",l:"Tutti"},{id:"kb",l:"KB"},{id:"external",l:"Altri"}].map(f=>`<button onclick="setStatsFilter('${f.id}')"
-        class="px-4 py-1.5 font-label text-[10px] font-bold tracking-widest uppercase transition-all"
-        style="border-radius:2px;background:${filter===f.id?'#ffb693':'transparent'};border:1px solid ${filter===f.id?'#ffb693':'rgba(90,65,54,0.4)'};color:${filter===f.id?'#351000':'#64748b'}">${f.l}</button>`).join("")}
+        class="px-3.5 py-2 font-label text-[12px] transition-all"
+        style="border-radius:99px;font-weight:${filter===f.id?700:500};background:${filter===f.id?'#c8f169':'#131B27'};border:1px solid ${filter===f.id?'#c8f169':'rgba(255,255,255,0.1)'};color:${filter===f.id?'#0A0E14':'#9aa3b2'}">${f.l}</button>`).join("")}
       <button onclick="state.showExtForm=!state.showExtForm;render()"
-        class="ml-auto px-4 py-1.5 font-label text-[10px] font-bold tracking-widest uppercase transition-all"
-        style="border-radius:2px;border:1px solid rgba(80,218,209,0.4);color:#50dad1;background:transparent">
+        class="ml-auto px-3.5 py-2 font-label text-[12px] transition-all"
+        style="border-radius:99px;border:1px solid rgba(108,197,240,0.4);color:#6cc5f0;background:rgba(108,197,240,0.1)">
         ${state.showExtForm?"✕ Chiudi":"+ Sport"}
       </button>
       <button onclick="manualLogOpen()"
-        class="px-4 py-1.5 font-label text-[10px] font-bold tracking-widest uppercase transition-all"
-        style="border-radius:2px;border:1px solid rgba(139,92,246,0.4);color:#8b5cf6;background:transparent">
+        class="px-3.5 py-2 font-label text-[12px] transition-all"
+        style="border-radius:99px;border:1px solid rgba(167,139,250,0.4);color:#a78bfa;background:rgba(167,139,250,0.1)">
         ✏️ Manuale
       </button>
     </div>`;
@@ -3318,10 +3328,10 @@ function renderLog(){
           <input class="log-input w-full" type="text" placeholder="Note..." value="${escapeHtml(h.notes||'')}" onchange="editEntryField('${editKey}','notes',this.value)"/></div>
           <button onclick="closeEdit()" class="w-full py-3 font-headline text-lg tracking-widest" style="background:linear-gradient(135deg,#50dad1,#00aba2);color:#000">✓ CHIUDI</button>
         </div>`:"";
-        return `<div class="flex items-center gap-4 p-4 bg-surface-container ghost-border hover:bg-surface-container-high transition-colors group" style="border-left:2px solid ${col}">
-          <div class="text-center w-9 flex-shrink-0">
-            <p class="font-headline text-xl leading-none">${dayN}</p>
-            <p class="font-label text-[8px] uppercase text-gray-600">${mo}</p>
+        return `<div class="flex items-center gap-3.5 p-3.5 mb-2 transition-colors group" style="border-radius:18px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">
+          <div class="text-center w-11 h-11 rounded-2xl flex flex-col items-center justify-center flex-shrink-0" style="background:${col}1a;border:1px solid ${col}33">
+            <p class="font-headline text-base leading-none" style="color:${col}">${dayN}</p>
+            <p class="font-label text-[10px] uppercase text-gray-400">${mo}</p>
           </div>
           <div class="flex-1 min-w-0">
             <p class="font-headline text-lg leading-tight" style="color:${col}">${label}</p>
@@ -3335,7 +3345,7 @@ function renderLog(){
             ${h.notes?`<p class="font-label text-[10px] italic text-gray-600 mt-1">"${escapeHtml(h.notes)}"</p>`:''}
             ${editBlock}
           </div>
-          <div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+          <div class="flex gap-1.5 flex-shrink-0">
             <button onclick="openEdit('${editKey}')" class="text-gray-600 hover:text-primary transition-colors">
               <span class="material-symbols-outlined text-base">edit</span>
             </button>
@@ -10187,30 +10197,37 @@ function renderTrain(){
   }
   function progCard(p){
     var c=CATS[p.cat].color, last=lastOf(p.id);
-    return '<button onclick="'+(p.go?p.go:'state.trainSubTab=\''+p.id+'\';render();window.scrollTo(0,0)')+'" class="w-full flex items-center gap-3 px-4 py-3.5 mb-2 text-left bg-surface-container active:scale-[0.99] transition-transform" style="border-left:3px solid '+c+';min-height:72px">'+
-      '<span class="text-2xl w-9 text-center flex-shrink-0">'+p.icon+'</span>'+
-      '<div class="flex-1 min-w-0"><p class="font-headline text-lg leading-tight" style="color:#e1e2e7">'+p.name+'</p>'+
+    return '<button onclick="'+(p.go?p.go:'state.trainSubTab=\''+p.id+'\';render();window.scrollTo(0,0)')+'" class="w-full flex items-center gap-3.5 px-4 py-3.5 mb-2.5 text-left active:scale-[0.99] transition-transform" style="border-radius:20px;background:#131B27;border:1px solid rgba(255,255,255,0.07);min-height:74px">'+
+      '<span class="text-xl w-11 h-11 rounded-2xl flex items-center justify-center flex-shrink-0" style="background:'+c+'1a;border:1px solid '+c+'33">'+p.icon+'</span>'+
+      '<div class="flex-1 min-w-0"><p class="font-headline text-base leading-tight" style="color:#e1e2e7;font-weight:600">'+p.name+'</p>'+
         '<p class="font-label text-[12px] text-gray-400 mt-0.5 leading-snug">'+p.desc+'</p></div>'+
       '<div class="text-right flex-shrink-0">'+(metaOf(p.id)?'<p class="font-label text-[11px]" style="color:'+c+'">'+metaOf(p.id)+'</p>':'')+
-        (last?'<p class="font-label text-[11px] text-gray-500">ultima '+last+'</p>':'')+'</div>'+
-      '<span class="material-symbols-outlined text-gray-600 text-lg flex-shrink-0">chevron_right</span>'+
+        (last?'<p class="font-label text-[11px] text-gray-500">'+last+'</p>':'')+'</div>'+
+      '<span class="material-symbols-outlined text-gray-500 text-lg flex-shrink-0">chevron_right</span>'+
     '</button>';
   }
   function trainRootHTML(){
     var view=state.trainView||(macroLoad()?'plan':'catalog');
-    function sb(id,label){ var on=view===id; return '<button onclick="state.trainView=\''+id+'\';render()" class="flex-1 font-label text-[14px] active:scale-95" style="min-height:44px;'+(on?'background:#ffb6931a;color:#ffb693;box-shadow:inset 0 0 0 1px #ffb693':'color:#9aa3b2')+'">'+label+'</button>'; }
-    return '<h1 class="font-headline text-3xl leading-none mb-4">Train</h1>'+
-      '<div class="flex mb-4" style="border:1px solid rgba(255,255,255,0.12)">'+sb('plan','Piano')+sb('catalog','Catalogo')+'</div>'+
+    function sb(id,label){ var on=view===id; return '<button onclick="state.trainView=\''+id+'\';render()" class="flex-1 py-2 font-label text-[13px] active:scale-95 transition-all" style="border-radius:99px;font-weight:'+(on?700:500)+';'+(on?'background:#c8f169;color:#0A0E14':'color:#9aa3b2')+'">'+label+'</button>'; }
+    return '<div class="flex items-center justify-between mb-4"><h1 class="font-headline text-3xl leading-none" style="font-weight:700">Train</h1>'+
+        '<button onclick="openSmartBuilder()" class="flex items-center gap-1.5 px-3 py-1.5 font-label text-[12px] active:scale-95" style="border-radius:99px;background:rgba(167,139,250,0.14);border:1px solid rgba(167,139,250,0.35);color:#a78bfa"><span class="material-symbols-outlined" style="font-size:15px">auto_awesome</span>Mix AI</button></div>'+
+      '<div class="flex p-1 mb-5" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.08)">'+sb('catalog','Catalogo')+sb('plan','Macrociclo')+'</div>'+
       (view==='plan'?renderPlanView():catalogHTML(true));
   }
   function catalogHTML(noTitle){
     var f=state.trainFilter||"all";
-    var chips=[["all","Tutti"],["kb","Kettlebell"],["bw","Corpo libero"],["sport","Sport"],["daily","Daily routine"],["yoga","Yoga"]].map(function(o){
-      var on=f===o[0], c=o[0]==="all"?"#ffb693":CATS[o[0]].color;
-      return '<button onclick="state.trainFilter=\''+o[0]+'\';render()" class="px-3.5 font-label text-[13px] active:scale-95" style="min-height:44px;border:1px solid '+(on?c:'rgba(255,255,255,0.12)')+';color:'+(on?c:'#9aa3b2')+';background:'+(on?c+'1a':'transparent')+'">'+o[1]+'</button>';
+    var chips=[["all","Tutti"],["kb","Kettlebell"],["bw","Corpo libero"],["sport","Sport"],["daily","Daily"],["yoga","Yoga"]].map(function(o){
+      var on=f===o[0], c=o[0]==="all"?"#c8f169":CATS[o[0]].color;
+      return '<button onclick="state.trainFilter=\''+o[0]+'\';render()" class="flex-shrink-0 px-3.5 py-2 font-label text-[12px] active:scale-95" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?c:'rgba(255,255,255,0.1)')+';color:'+(on?'#0A0E14':'#9aa3b2')+';background:'+(on?c:'#131B27')+'">'+o[1]+'</button>';
     }).join('');
-    var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4">Train</h1>')+
-      '<div class="flex flex-wrap gap-2 mb-5">'+chips+'</div>';
+    var quickHero=f==='all'?(
+      '<div class="grid grid-cols-3 gap-2 mb-5">'+
+        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="p-3 text-left active:scale-95" style="border-radius:18px;background:linear-gradient(145deg,rgba(34,197,94,0.16),#131B27);border:1px solid rgba(34,197,94,0.28)"><span class="text-xl block mb-1">🎥</span><p class="font-headline text-xs leading-tight">Video Coach</p><p class="font-label text-[11px] text-gray-400">Follow along</p></button>'+
+        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="p-3 text-left active:scale-95" style="border-radius:18px;background:linear-gradient(145deg,rgba(200,241,105,0.16),#131B27);border:1px solid rgba(200,241,105,0.28)"><span class="text-xl block mb-1">🔔</span><p class="font-headline text-xs leading-tight">Kettlebell</p><p class="font-label text-[11px] text-gray-400">A·B·C & Flow</p></button>'+
+        '<button onclick="openSmartBuilder()" class="p-3 text-left active:scale-95" style="border-radius:18px;background:linear-gradient(145deg,rgba(167,139,250,0.18),#131B27);border:1px solid rgba(167,139,250,0.32)"><span class="text-xl block mb-1">✨</span><p class="font-headline text-xs leading-tight">Mix AI</p><p class="font-label text-[11px] text-gray-400">Crea piano</p></button>'+
+      '</div>'):'';
+    var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Train</h1>')+
+      '<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+chips+'</div>'+quickHero;
     Object.keys(CATS).forEach(function(k){
       if(f!=="all"&&f!==k) return;
       var list=PROGS.filter(function(p){return p.cat===k&&!forgeOff(p.id)&&!(p.id==='daily'&&forgeDailyAllOff());});
@@ -12207,53 +12224,57 @@ function renderSettings(){
   var DAY_JS=[{l:'Lun',j:1},{l:'Mar',j:2},{l:'Mer',j:3},{l:'Gio',j:4},{l:'Ven',j:5},{l:'Sab',j:6},{l:'Dom',j:0}];
   var FILL="font-variation-settings:'FILL' 1";
   var h='<div class="screen bg-background page-pad">';
-  h+='<main class="px-5 pt-8 pb-12 space-y-6">';
-  h+='<header class="mb-6"><h1 class="font-headline text-3xl leading-none">Impostazioni</h1></header>';
-  h+='<section><p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mb-2">Aspetto</p><div class="flex gap-2">'+
-    [['dark','Scuro','dark_mode'],['light','Chiaro','light_mode'],['auto','Automatico','brightness_auto']].map(function(o){
+  h+='<main class="px-5 pt-4 pb-12 space-y-5">';
+  h+='<header class="flex items-center justify-between"><h1 class="font-headline text-3xl leading-none" style="font-weight:700">Impostazioni</h1><span class="font-label text-[12px] px-2.5 py-1" style="border-radius:99px;background:#131B27;border:1px solid rgba(255,255,255,0.08);color:#c8f169">'+APP_VERSION+'</span></header>';
+
+  h+='<section class="p-4" style="border-radius:20px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">';
+  h+='<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-3">Aspetto</p><div class="flex gap-2">'+
+    [['dark','Scuro','dark_mode'],['light','Chiaro','light_mode'],['auto','Auto','brightness_auto']].map(function(o){
       var on=FORGE_THEME_PREF===o[0];
-      return '<button onclick="forgeSetTheme(\''+o[0]+'\')" class="flex-1 flex flex-col items-center justify-center gap-1 active:scale-95" style="min-height:64px;border:1px solid '+(on?'#ffb693':'rgba(255,255,255,0.12)')+';background:'+(on?'#ffb6931a':'transparent')+';color:'+(on?'#ffb693':'#9aa3b2')+'">'+
-        '<span class="material-symbols-outlined" style="font-size:22px">'+o[2]+'</span><span class="font-label text-[12px]">'+o[1]+'</span></button>';
+      return '<button onclick="forgeSetTheme(\''+o[0]+'\')" class="flex-1 flex flex-col items-center justify-center gap-1 active:scale-95" style="min-height:60px;border-radius:14px;border:1px solid '+(on?'#c8f169':'rgba(255,255,255,0.08)')+';background:'+(on?'rgba(200,241,105,0.14)':'rgba(255,255,255,0.03)')+';color:'+(on?'#c8f169':'#9aa3b2')+'">'+
+        '<span class="material-symbols-outlined" style="font-size:20px">'+o[2]+'</span><span class="font-label text-[12px]">'+o[1]+'</span></button>';
     }).join('')+
-  '</div><p class="font-label text-[11px] text-gray-500 mt-2">Automatico segue il tema del telefono. Al cambio l\'app si riavvia.</p></section>';
-  h+='<section><p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-1">OBIETTIVI PRIORITARI</p>';
-  h+='<p class="font-label text-[9px] text-gray-600 mb-4">Il primo è il primario — guida il suggerimento</p>';
+  '</div></section>';
+
+  h+='<section class="p-4" style="border-radius:20px;background:linear-gradient(145deg,rgba(167,139,250,0.14),#131B27 70%);border:1px solid rgba(167,139,250,0.28)">';
+  h+='<div class="flex items-center justify-between gap-3"><div><p class="font-headline text-base" style="font-weight:700">Piano Mix AI</p><p class="font-label text-[12px] text-gray-400 mt-0.5">Combina LeoMoves, KB e Mobilità sui tuoi giorni</p></div>'+
+    '<button onclick="openSmartBuilder()" class="px-4 py-2.5 font-label text-[12px] flex-shrink-0 active:scale-95" style="border-radius:99px;background:#a78bfa;color:#0A0E14;font-weight:700">Apri</button></div></section>';
+
+  h+='<section class="p-4" style="border-radius:20px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">';
+  h+='<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-1">Obiettivi</p>';
+  h+='<p class="font-label text-[12px] text-gray-500 mb-3">Il primo guida i suggerimenti automatici</p><div class="space-y-2">';
   for(var i=0;i<FORGE_OBJ.length;i++){
     var o=FORGE_OBJ[i];
     var active=objs.indexOf(o.id)>=0;
     var isPrimary=active&&objs.indexOf(o.id)===0;
-    h+='<div class="flex items-center justify-between p-3 ghost-border mb-1" style="background:'+(active?'rgba(255,255,255,0.04)':'transparent')+';border-left:2px solid '+(active?o.color:'transparent')+'">';
-    h+='<div class="flex items-center gap-3">';
-    h+='<span class="font-label text-sm '+(active?'text-on-surface':'text-gray-600')+'">'+o.label+'</span>';
-    if(isPrimary) h+='<span class="font-label text-[8px] uppercase tracking-widest px-2 py-0.5" style="background:'+o.color+'22;color:'+o.color+'">PRIMARIO</span>';
-    h+='</div>';
-    h+='<button onclick="forgeToggleObj(\''+o.id+'\')" class="w-8 h-8 flex items-center justify-center active:scale-90" style="background:'+(active?o.color+'22':'rgba(255,255,255,0.04)')+';border:1px solid '+(active?o.color+'44':'rgba(90,65,54,0.3)')+'">';
-    h+='<span class="material-symbols-outlined text-sm" style="color:'+(active?o.color:'#64748b')+';'+FILL+'">'+(active?'check':'add')+'</span></button></div>';
+    h+='<button onclick="forgeToggleObj(\''+o.id+'\')" class="w-full flex items-center justify-between px-3.5 py-3 text-left active:scale-[0.99]" style="border-radius:14px;background:'+(active?o.color+'14':'rgba(255,255,255,0.03)')+';border:1px solid '+(active?o.color+'44':'rgba(255,255,255,0.06)')+'">';
+    h+='<div class="flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full" style="background:'+(active?o.color:'#475569')+'"></span>';
+    h+='<span class="font-label text-[13px] '+(active?'text-on-surface':'text-gray-400')+'">'+o.label+'</span>';
+    if(isPrimary) h+='<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+o.color+'25;color:'+o.color+'">Primario</span>';
+    h+='</div><span class="material-symbols-outlined text-base" style="color:'+(active?o.color:'#64748b')+';'+FILL+'">'+(active?'check_circle':'add_circle_outline')+'</span></button>';
   }
-  h+='</section>';
-  h+='<section><p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-3">GIORNI DI ALLENAMENTO</p>';
-  h+='<div class="flex gap-2 flex-wrap">';
+  h+='</div></section>';
+
+  h+='<section class="p-4" style="border-radius:20px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">';
+  h+='<p class="font-label text-[11px] uppercase tracking-widest text-gray-400 mb-3">Giorni di allenamento</p><div class="flex gap-1.5">';
   for(var j=0;j<DAY_JS.length;j++){
     var d=DAY_JS[j];
     var act=days.indexOf(d.j)>=0;
-    h+='<button onclick="forgeToggleDay('+d.j+')" class="w-10 h-10 font-headline text-base active:scale-90" style="background:'+(act?'#ffb693':'transparent')+';color:'+(act?'#000':'#64748b')+';border:1px solid '+(act?'#ffb693':'rgba(90,65,54,0.4)')+'">'+d.l+'</button>';
+    h+='<button onclick="forgeToggleDay('+d.j+')" class="flex-1 h-10 font-label text-[12px] active:scale-90" style="border-radius:12px;font-weight:'+(act?700:500)+';background:'+(act?'#c8f169':'rgba(255,255,255,0.04)')+';color:'+(act?'#0A0E14':'#9aa3b2')+';border:1px solid '+(act?'#c8f169':'rgba(255,255,255,0.08)')+'">'+d.l+'</button>';
   }
   h+='</div></section>';
+
   h+=forgeSectionsHTML();
-  h+='<section class="space-y-2 mt-2">';
-  h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-2">PIANO AI SETTIMANALE</p>';
-  h+='<p class="font-label text-[9px] text-gray-600 mb-4">Esporta i dati, incollali su Claude/ChatGPT, reimporta il piano.</p>';
-  h+='<button onclick="forgeExportWeekly()" class="w-full py-4 font-headline text-xl tracking-widest active:scale-95 mb-2" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;display:block">&#11015; ESPORTA DATI SETTIMANA</button>';
-  h+='<button onclick="forgeImportAI()" class="w-full py-3.5 font-headline text-xl tracking-widest active:scale-95" style="border:1px solid rgba(139,92,246,0.4);color:#8b5cf6;background:rgba(139,92,246,0.06);display:block">&#11014; IMPORTA PIANO AI</button>';
-  h+='</section>';
-  h+='<section class="mt-6 pt-6" style="border-top:1px solid rgba(90,65,54,0.3)">';
-  h+='<button onclick="state.tab=\'changelog\';render()" class="w-full flex items-center justify-between p-4 active:scale-[0.98]" style="background:rgba(255,255,255,0.02);border:1px solid rgba(90,65,54,0.25)">';
-  h+='<div class="flex items-center gap-3">';
-  h+='<span class="material-symbols-outlined text-lg" style="color:#ffb693;'+FILL+'">update</span>';
-  h+='<div class="text-left"><p class="font-headline text-base leading-none">Versione '+APP_VERSION+'</p>';
-  h+='<p class="font-label text-[9px] text-gray-600 mt-0.5">Vedi le novità</p></div></div>';
-  h+='<span class="material-symbols-outlined text-gray-700 text-sm">chevron_right</span></button>';
-  h+='</section>';
+
+  h+='<section class="p-4 space-y-2.5" style="border-radius:20px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">';
+  h+='<p class="font-label text-[11px] uppercase tracking-widest text-gray-400">Import / Export JSON AI</p>';
+  h+='<div class="flex gap-2"><button onclick="forgeExportWeekly()" class="flex-1 py-3 font-label text-[12px] active:scale-95" style="border-radius:12px;background:rgba(167,139,250,0.16);border:1px solid rgba(167,139,250,0.35);color:#e9d5ff">⬇ Esporta</button>';
+  h+='<button onclick="forgeImportAI()" class="flex-1 py-3 font-label text-[12px] active:scale-95" style="border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e1e2e7">⬆ Importa</button></div></section>';
+
+  h+='<button onclick="state.tab=\'changelog\';render()" class="w-full flex items-center justify-between p-4 active:scale-[0.99]" style="border-radius:20px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">';
+  h+='<div class="flex items-center gap-3"><span class="material-symbols-outlined text-lg" style="color:#c8f169;'+FILL+'">update</span>';
+  h+='<div class="text-left"><p class="font-headline text-sm leading-none" style="font-weight:600">Versione '+APP_VERSION+'</p><p class="font-label text-[11px] text-gray-400 mt-1">Novità e changelog</p></div></div>';
+  h+='<span class="material-symbols-outlined text-gray-500 text-base">chevron_right</span></button>';
   h+='</main>'+navHTML('settings')+'</div>';
   return h;
 }
@@ -14179,7 +14200,7 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.0";
+var APP_VERSION = "v2.1";
 var APP_CHANGELOG = [
   {v:"v2.0", data:"26/12/2026", items:[
     "Nuovo repository dedicato FORGE v2 con design unificato Nano Banana 3 su tutte le schermate (Oggi, Train, Log, Set, Piano Mix AI, Video Coach)",
