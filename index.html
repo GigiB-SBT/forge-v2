@@ -2115,27 +2115,41 @@ function puTodayCard(p,compact){
 // ── Pagina del programma (Train → 50 piegamenti) ────────────────────────
 function tabPu50(){
   var p=puLoad(), FILL="font-variation-settings:'FILL' 1";
-  var crit='<div class="bg-surface-container p-4 mt-4" style="border:1px solid rgba(255,255,255,0.06)"><p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mb-2">Piegamento valido</p>'+
-    ['Corpo rigido come un\'asse, da testa a talloni: glutei stretti, bacino che non cede e non sale.','In basso il petto arriva a un pugno da terra: all\'inizio aiutati con un asciugamano arrotolato sotto lo sterno.','In alto braccia completamente distese prima di scendere di nuovo.','Mani poco più larghe delle spalle, gomiti indietro a formare una freccia, non aperti a T.','Discesa di circa 2 secondi, risalita senza fermarti in basso.','Polsi che danno fastidio: appoggio sui pugni o sulle maniglie, ma sempre lo stesso anche nei test.']
-    .map(function(t){return '<p class="font-label text-[13px] text-gray-300 leading-snug flex gap-2 mb-1.5"><span style="color:'+PU_C+'">•</span><span>'+t+'</span></p>';}).join('')+'</div>';
+  var critOpen=!secCollapsed('pu_crit',true);
+  var crit='<button onclick="toggleSec(\'pu_crit\',true)" class="w-full bento-card flex items-center justify-between px-4 py-3 mt-4 active:scale-[0.99]" style="border-radius:16px">'+
+      '<span class="font-label text-xs font-semibold text-gray-300">Come fare un piegamento valido</span>'+
+      '<span class="material-symbols-outlined text-gray-400 text-lg" style="transform:'+(critOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+    '</button>'+
+    (critOpen?'<div class="bento-card p-4 mt-2" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+
+      ['Corpo rigido come un\'asse, da testa a talloni: glutei stretti, bacino fermo.','In basso il petto arriva a un pugno da terra: all\'inizio aiutati con un asciugamano arrotolato.','In alto braccia completamente distese prima di scendere di nuovo.','Mani poco più larghe delle spalle, gomiti indietro a freccia (non a T).','Discesa di ~2 secondi, risalita esplosiva senza pause in basso.','Polsi delicati: appoggia sui pugni o sulle maniglie, sempre uguale anche nei test.']
+      .map(function(t){return '<p class="font-label text-[12px] text-gray-300 leading-snug flex gap-2 mb-1.5"><span style="color:'+PU_C+'">•</span><span>'+t+'</span></p>';}).join('')+'</div>':'');
   if(!p){
     var tm=new Date(); tm.setDate(tm.getDate()+1); var def=tm.getFullYear()+'-'+String(tm.getMonth()+1).padStart(2,'0')+'-'+String(tm.getDate()).padStart(2,'0');
-    return '<div class="bg-surface-container p-4" style="border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+PU_C+'">'+
-      '<p class="font-headline text-xl leading-tight">Quattro settimane per arrivare a 50 di fila</p>'+
-      '<p class="font-label text-[13px] text-gray-300 leading-snug mt-2">Un test del massimo all\'inizio, a metà e alla fine. In mezzo, serie sempre sotto il massimo (60-70%), una seduta a scala a settimana e piccoli richiami nei giorni liberi. Pensato per chi oggi ne fa tra 20 e 30; si adatta anche sotto.</p>'+
-      '<label class="font-label text-[11px] uppercase tracking-widest text-gray-500 block mt-4 mb-1">Data di partenza (giorno del primo test)</label>'+
-      '<input id="pu-start" type="date" value="'+def+'" class="log-input w-full" style="min-height:48px">'+
-      '<button onclick="puSetStart()" class="w-full mt-3 font-headline text-lg active:scale-95" style="min-height:52px;background:linear-gradient(135deg,'+PU_C+','+PU_C+'bb);color:#000">Imposta la partenza</button></div>'+crit;
+    return '<div class="bento-card relative overflow-hidden p-5" style="border-radius:24px;background:#0d1118;border-color:'+PU_C+'44">'+
+      '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2.5">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:'+PU_C+'22;color:'+PU_C+';border:1px solid '+PU_C+'44;font-weight:700">⏱ 5–10 min</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">💪 Corpo libero</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">📅 28 giorni</span>'+
+        '</div>'+
+        '<h2 class="font-headline text-2xl leading-tight" style="font-weight:700;color:#f8fafc">Obiettivo 50 piegamenti di fila</h2>'+
+        '<p class="font-label text-xs text-gray-300 leading-snug mt-1.5 mb-4">Un test all\'inizio, a metà e alla fine, con serie controllate sotto il massimo e brevi richiami nei giorni liberi.</p>'+
+        '<label class="font-label text-[11px] uppercase tracking-widest text-gray-400 block mb-1.5">Data di partenza (primo test)</label>'+
+        '<input id="pu-start" type="date" value="'+def+'" class="log-input w-full mb-3" style="min-height:46px;border-radius:14px">'+
+        '<button onclick="puSetStart()" class="w-full py-3.5 font-headline text-base flex justify-between items-center px-5 active:scale-95 transition-transform" style="border-radius:16px;background:linear-gradient(135deg,'+PU_C+','+PU_C+'cc);color:#05070b;font-weight:700"><span>Imposta partenza e Inizia</span><span class="material-symbols-outlined" style="'+FILL+'">play_arrow</span></button>'+
+      '</div></div>'+crit;
   }
   var today=puTodayIso(), n=puDayOf(p,today), plan=puPlan(p);
   var LET={test:'T',serie:'S',scala:'L',rich:'r',riposo:'·',nulla:'–'};
-  var cal='<div class="grid grid-cols-7 gap-1">'+plan.map(function(d){
+  var cal='<div class="grid grid-cols-7 gap-1.5">'+plan.map(function(d){
     var past=d.date<today, isT=d.date===today, dn=p.done&&p.done[d.day], tst=(p.tests||[]).filter(function(x){return x.day===d.day;})[0];
     var rc=((p.rich||{})[d.date]||[]).length, ok=dn||tst||(d.kind==='rich'&&d.richN&&rc>=d.richN[0]);
     var miss=past&&!ok&&(d.kind==='serie'||d.kind==='scala'||d.kind==='test');
-    var st=ok?'background:'+PU_C+';color:#000':isT?'border:1.5px solid '+PU_C+';color:'+PU_C:miss?'border:1px dashed rgba(255,255,255,0.18);color:#838d9c':'border:1px solid rgba(255,255,255,0.08);color:#9aa3b2';
-    return '<div class="flex flex-col items-center justify-center" style="height:44px;'+st+'"><span class="font-label text-[10px] leading-none">'+d.day+'</span><span class="font-headline text-[13px] leading-none mt-0.5">'+(tst?tst.max:LET[d.kind])+'</span></div>';
-  }).join('')+'</div><p class="font-label text-[11px] text-gray-500 mt-1.5">T test · S serie · L scala · r richiami · · riposo</p>';
+    var st=ok?'background:'+PU_C+';color:#05070b;font-weight:700':isT?'border:1.5px solid '+PU_C+';color:'+PU_C+';background:'+PU_C+'18':miss?'border:1px dashed rgba(255,255,255,0.18);color:#838d9c':'border:1px solid rgba(255,255,255,0.08);color:#9aa3b2;background:rgba(255,255,255,0.03)';
+    return '<div class="flex flex-col items-center justify-center" style="height:44px;border-radius:10px;'+st+'"><span class="font-label text-[10px] leading-none">'+d.day+'</span><span class="font-headline text-[13px] leading-none mt-0.5">'+(tst?tst.max:LET[d.kind])+'</span></div>';
+  }).join('')+'</div><p class="font-label text-[11px] text-gray-500 mt-2">T test · S serie · L scala · r richiami · · riposo</p>';
   var tests=[1,14,28].map(function(dd){ var t=(p.tests||[]).filter(function(x){return x.day===dd;})[0]; return {dd:dd,v:t?t.max:null}; });
   var mx=Math.max(50,Math.max.apply(null,tests.map(function(t){return t.v||0;})));
   var BH=90, goal=Math.round(50/mx*BH);
@@ -2143,18 +2157,22 @@ function tabPu50(){
     '<div class="absolute left-0 right-0" style="bottom:'+(22+goal)+'px;border-top:1px dashed #e9c176aa"></div>'+
     '<div class="absolute inset-0 flex items-end gap-4">'+tests.map(function(t){
       return '<div class="flex-1 flex flex-col items-center justify-end h-full"><span class="font-headline text-lg leading-none mb-1">'+(t.v||'—')+'</span>'+
-        '<div style="width:100%;height:'+(t.v?Math.max(3,Math.round(t.v/mx*BH)):3)+'px;background:'+(t.v?PU_C:'rgba(255,255,255,0.08)')+'"></div>'+
+        '<div style="width:100%;border-radius:8px 8px 0 0;height:'+(t.v?Math.max(4,Math.round(t.v/mx*BH)):4)+'px;background:'+(t.v?PU_C:'rgba(255,255,255,0.08)')+'"></div>'+
         '<span class="font-label text-[11px] text-gray-400 leading-none" style="height:22px;padding-top:6px">'+(t.dd===1?'inizio':t.dd===14?'metà':'fine')+'</span></div>'; }).join('')+
     '</div></div>';
-  var trend=puMidTrend(p), tnote=trend==='su'?'Test intermedio salito: da qui i numeri si ricalcolano sul nuovo massimo.':trend==='uguale'?'Test intermedio uguale: i numeri restano quelli della prima metà.':trend==='giu'?'Test intermedio sceso: il carico era troppo, nella terza settimana i richiami si dimezzano.':'';
+  var trend=puMidTrend(p), tnote=trend==='su'?'Test intermedio salito: numeri ricalcolati sul nuovo massimo.':trend==='uguale'?'Test intermedio uguale: i numeri restano quelli della prima metà.':trend==='giu'?'Test intermedio sceso: nella terza settimana i richiami si dimezzano.':'';
   var base=puBase(p,Math.max(2,Math.min(28,n)));
-  var incline=base&&base<10?'<div class="bg-surface-container p-4 mt-4" style="border:1px solid #e9c17655"><p class="font-headline text-lg">Mani sul tavolo</p><p class="font-label text-[12px] text-gray-400 mt-1">Con meno di 10 a terra, serie e scala si fanno con le mani sul bordo di un tavolo stabile. Fai un test anche così e scrivi qui il massimo: test e richiami restano a terra.</p>'+
-    '<div class="flex gap-2 mt-2"><input id="pu-incl" type="number" inputmode="numeric" placeholder="massimo inclinato" value="'+(p.inclineMax||'')+'" class="log-input flex-1" style="min-height:44px"><button onclick="(function(){var v=+document.getElementById(\'pu-incl\').value;var q=puLoad();q.incline=v>0;q.inclineMax=v||null;puSave(q);render();})()" class="px-4 font-label text-[13px]" style="min-height:44px;border:1px solid #e9c17677;color:#e9c176">Salva</button></div></div>':'';
-  return '<div class="bg-surface-container p-4" style="border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+PU_C+'">'+puTodayCard(p,false)+'</div>'+
+  var incline=base&&base<10?'<div class="bento-card p-4 mt-4" style="border-radius:18px;border-color:#e9c17655"><p class="font-headline text-lg">Mani sul tavolo</p><p class="font-label text-[12px] text-gray-400 mt-1">Con meno di 10 a terra, serie e scala si fanno sul bordo di un tavolo stabile.</p>'+
+    '<div class="flex gap-2 mt-2"><input id="pu-incl" type="number" inputmode="numeric" placeholder="massimo inclinato" value="'+(p.inclineMax||'')+'" class="log-input flex-1" style="min-height:44px;border-radius:12px"><button onclick="(function(){var v=+document.getElementById(\'pu-incl\').value;var q=puLoad();q.incline=v>0;q.inclineMax=v||null;puSave(q);render();})()" class="px-4 font-label text-[13px]" style="min-height:44px;border-radius:12px;border:1px solid #e9c17677;color:#e9c176">Salva</button></div></div>':'';
+  return '<div class="bento-card relative overflow-hidden p-4" style="border-radius:22px;background:#0d1118;border-color:'+PU_C+'44">'+
+      '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.35;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.92) 35%,rgba(10,13,19,0.68) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+puTodayCard(p,false)+'</div></div>'+
     (tnote?'<p class="font-label text-[12px] mt-3 flex gap-1.5" style="color:#e9c176"><span class="material-symbols-outlined" style="font-size:16px">info</span><span>'+tnote+'</span></p>':'')+
-    '<p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mt-5 mb-2">Calendario · dal '+puFmt(p.start)+'</p>'+cal+
-    '<p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mt-5">Test <span class="normal-case tracking-normal" style="color:#e9c176">· tratteggio = obiettivo 50</span></p>'+chart+incline+crit+
-    '<button onclick="puQuit()" class="w-full mt-5 font-label text-[13px] active:scale-95" style="min-height:44px;border:1px solid rgba(255,255,255,0.12);color:#9aa3b2">Chiudi il programma</button>';
+    '<div class="bento-card p-4 mt-4" style="border-radius:20px;background:rgba(13,17,24,0.9)"><p class="font-label text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-3">Calendario · dal '+puFmt(p.start)+'</p>'+cal+'</div>'+
+    '<div class="bento-card p-4 mt-3" style="border-radius:20px;background:rgba(13,17,24,0.9)"><p class="font-label text-[10px] uppercase tracking-widest text-gray-400 font-semibold">Test <span class="normal-case tracking-normal" style="color:#e9c176">· tratteggio = obiettivo 50</span></p>'+chart+'</div>'+
+    incline+crit+
+    '<button onclick="puQuit()" class="w-full mt-4 py-3 font-label text-[13px] active:scale-95 transition-transform" style="border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#9aa3b2">Chiudi il programma</button>';
 }
 
 // ── Test del massimo ───────────────────────────────────────────────────
@@ -2595,27 +2613,46 @@ function yogaPoseRow(p,i,open){
 }
 function tabYoga(){
   var y=yogaLoad(), FILL="font-variation-settings:'FILL' 1";
-  var goals='<div class="grid grid-cols-2 gap-2">'+YOGA_GOALS.map(function(g){ var on=y.goal===g.id, c=yogaCount(y,g.id);
-    return '<button onclick="yogaSetGoal(\''+g.id+'\')" class="text-left p-3 active:scale-[0.98]" style="min-height:88px;border:1px solid '+(on?YOGA_C:'rgba(255,255,255,0.08)')+';background:'+(on?YOGA_C+'1a':'transparent')+'">'+
+  var goals='<div class="grid grid-cols-2 gap-2.5">'+YOGA_GOALS.map(function(g){ var on=y.goal===g.id, c=yogaCount(y,g.id);
+    return '<button onclick="yogaSetGoal(\''+g.id+'\')" class="bento-card text-left p-3.5 active:scale-[0.98] transition-transform" style="min-height:92px;border-radius:18px;border-color:'+(on?YOGA_C:'rgba(255,255,255,0.08)')+';background:'+(on?'radial-gradient(circle at 85% 15%,'+YOGA_C+'28,rgba(13,17,24,0.95) 75%)':'rgba(13,17,24,0.85)')+'">'+
       '<span class="material-symbols-outlined" style="color:'+YOGA_C+';'+(on?FILL:'')+'">'+g.icon+'</span>'+
-      '<p class="font-headline text-[15px] leading-tight mt-1">'+g.name+'</p><p class="font-label text-[11px] text-gray-400 mt-0.5">'+(c?c+' / '+YOGA_TOTAL+' sedute':'4 settimane · 3 a settimana')+'</p></button>'; }).join('')+'</div>';
-  var intro='<p class="font-label text-[13px] text-gray-300 leading-snug mb-4">Scegli un obiettivo: due sedute (A e B) che si alternano, 3 volte a settimana per 4 settimane. Dalla terza settimana le posizioni si tengono più a lungo. Tocca una posizione per le istruzioni e il video su come eseguirla.</p>';
-  var safety='<div class="bg-surface-container p-4 mt-5" style="border:1px solid rgba(255,255,255,0.06)"><p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mb-2">Regole</p>'+
-    ['Mai fino al dolore: una posizione deve tirare, non far male. Le versioni facilitate valgono quanto quelle complete.','Respira dal naso, lento: se il respiro si blocca, esci dalla posizione di un passo.','Ginocchia, polsi e bassa schiena delicati: usa cuscini, coperte o un blocco come appoggio.','Mal di schiena acuto, dolore che scende nella gamba o formicolii: prima un medico o un fisioterapista.']
-    .map(function(t){return '<p class="font-label text-[13px] text-gray-300 leading-snug flex gap-2 mb-1.5"><span style="color:'+YOGA_C+'">•</span><span>'+t+'</span></p>';}).join('')+'</div>';
-  var lib='<button onclick="state.yogaLib=!state.yogaLib;render()" class="w-full flex items-center justify-between mt-5 px-1" style="min-height:44px"><span class="font-label text-[11px] uppercase tracking-widest text-gray-500">Tutte le posizioni · '+Object.keys(YOGA_POSES).length+'</span><span class="material-symbols-outlined text-gray-500">'+(state.yogaLib?'expand_less':'expand_more')+'</span></button>'+
-    (state.yogaLib?'<div class="bg-surface-container" style="border:1px solid rgba(255,255,255,0.06)">'+Object.keys(YOGA_POSES).map(function(k,i){ return yogaPoseRow({id:k,sec:0,side:!!YOGA_POSES[k].s},'L'+i,state.yogaOpen==='L'+i).replace('>'+(i+1)+'<','>·<').replace(/<span class="font-label text-\[12px\] text-gray-400 flex-shrink-0">[^<]*<\/span>/,''); }).join('')+'</div>':'');
-  if(!y.goal) return intro+'<p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mb-2">Obiettivo</p>'+goals+safety+lib;
+      '<p class="font-headline text-sm leading-tight mt-1.5" style="font-weight:700;color:#f8fafc">'+g.name+'</p><p class="font-label text-[11px] text-gray-400 mt-0.5">'+(c?c+' / '+YOGA_TOTAL+' sedute':'4 sett. · 3/sett')+'</p></button>'; }).join('')+'</div>';
+  var intro='<div class="bento-card relative overflow-hidden p-5 mb-4" style="border-radius:24px;background:#0d1118;border-color:'+YOGA_C+'44">'+
+    '<img src="'+COVER_IMGS.yoga+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.45;pointer-events:none">'+
+    '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.6) 100%);pointer-events:none"></div>'+
+    '<div class="relative z-10">'+
+      '<div class="flex flex-wrap gap-1.5 mb-2">'+
+        '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:'+YOGA_C+'22;color:#d8b4fe;border:1px solid '+YOGA_C+'44;font-weight:700">🧘 4 settimane</span>'+
+        '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">⏱ 15–25 min</span>'+
+      '</div>'+
+      '<h2 class="font-headline text-2xl leading-tight" style="font-weight:700;color:#f8fafc">Mobilità e respiro</h2>'+
+      '<p class="font-label text-xs text-gray-300 leading-snug mt-1.5">Scegli il tuo obiettivo: due sedute (A e B) alternate, 3 volte a settimana. Tocca qualsiasi posizione per video e guida.</p>'+
+    '</div></div>';
+  var safetyOpen=!secCollapsed('yoga_safety',true);
+  var safety='<button onclick="toggleSec(\'yoga_safety\',true)" class="w-full bento-card flex items-center justify-between px-4 py-3 mt-4 active:scale-[0.99]" style="border-radius:16px">'+
+      '<span class="font-label text-xs font-semibold text-gray-300">Regole di sicurezza</span>'+
+      '<span class="material-symbols-outlined text-gray-400 text-lg" style="transform:'+(safetyOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+    '</button>'+
+    (safetyOpen?'<div class="bento-card p-4 mt-2" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+
+      ['Mai fino al dolore: deve tirare, non far male. Le varianti facili valgono uguale.','Respira dal naso, lento: se il respiro si blocca, torna indietro di un passo.','Ginocchia, polsi e schiena delicati: usa cuscini, coperte o blocchi.','Dolore acuto o formicolii: consulta prima un medico o fisioterapista.']
+      .map(function(t){return '<p class="font-label text-[12px] text-gray-300 leading-snug flex gap-2 mb-1.5"><span style="color:'+YOGA_C+'">•</span><span>'+t+'</span></p>';}).join('')+'</div>':'');
+  var lib='<button onclick="state.yogaLib=!state.yogaLib;render()" class="w-full bento-card flex items-center justify-between mt-3 px-4 py-3 active:scale-[0.99]" style="border-radius:16px"><span class="font-label text-xs font-semibold text-gray-300">Libreria posizioni · '+Object.keys(YOGA_POSES).length+'</span><span class="material-symbols-outlined text-gray-400 text-lg">'+(state.yogaLib?'expand_less':'expand_more')+'</span></button>'+
+    (state.yogaLib?'<div class="bento-card overflow-hidden mt-2" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+Object.keys(YOGA_POSES).map(function(k,i){ return yogaPoseRow({id:k,sec:0,side:!!YOGA_POSES[k].s},'L'+i,state.yogaOpen==='L'+i).replace('>'+(i+1)+'<','>·<').replace(/<span class="font-label text-\[12px\] text-gray-400 flex-shrink-0">[^<]*<\/span>/,''); }).join('')+'</div>':'');
+  if(!y.goal) return intro+'<p class="font-label text-[10px] uppercase tracking-widest text-gray-400 font-semibold mb-2.5">Scegli un obiettivo</p>'+goals+safety+lib;
   var g=yogaGoal(y.goal), n=yogaCount(y,g.id), done=n>=YOGA_TOTAL, s=yogaSession(g.id,done?(n%2):n);
-  var head='<div class="bg-surface-container p-4" style="border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+YOGA_C+'">'+
-    '<p class="font-label text-[11px] uppercase tracking-widest" style="color:'+YOGA_C+'">'+g.name+' · '+(done?'programma completato':'seduta '+(n+1)+' di '+YOGA_TOTAL+' · settimana '+s.week)+'</p>'+
-    '<p class="font-headline text-xl leading-tight mt-1">Seduta '+s.key+' · ~'+s.min+' min</p>'+
-    '<p class="font-label text-[12px] text-gray-400 mt-1 leading-snug">'+g.desc+(s.longer?' Da questa settimana i tempi crescono di un quarto.':'')+'</p>'+
-    '<div class="h-1 mt-3" style="background:rgba(255,255,255,0.08)"><div style="height:100%;width:'+Math.round(Math.min(n,YOGA_TOTAL)/YOGA_TOTAL*100)+'%;background:'+YOGA_C+'"></div></div>'+
-    '<button onclick="yogaRun()" class="w-full mt-3 flex items-center justify-center gap-2 font-headline text-lg active:scale-95" style="min-height:52px;background:linear-gradient(135deg,'+YOGA_C+','+YOGA_C+'bb);color:#000"><span class="material-symbols-outlined" style="'+FILL+'">play_arrow</span>'+(done?'Ripeti una seduta':'Inizia')+'</button></div>';
-  var list='<p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mt-5 mb-2">Le posizioni di oggi</p><div class="bg-surface-container" style="border:1px solid rgba(255,255,255,0.06)">'+
+  var head='<div class="bento-card relative overflow-hidden p-5" style="border-radius:24px;background:#0d1118;border-color:'+YOGA_C+'44">'+
+    '<img src="'+COVER_IMGS.yoga+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+    '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+    '<div class="relative z-10">'+
+      '<span class="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 inline-block mb-2" style="border-radius:99px;background:'+YOGA_C+'22;color:#d8b4fe;border:1px solid '+YOGA_C+'44;font-weight:700">'+g.name+' · '+(done?'completato':'seduta '+(n+1)+'/'+YOGA_TOTAL)+'</span>'+
+      '<p class="font-headline text-2xl leading-tight" style="font-weight:700;color:#f8fafc">Seduta '+s.key+' · ~'+s.min+' min</p>'+
+      '<p class="font-label text-xs text-gray-300 mt-1 leading-snug">'+g.desc+(s.longer?' Da questa settimana i tempi crescono di un quarto.':'')+'</p>'+
+      '<div class="h-1.5 rounded-full overflow-hidden mt-3.5" style="background:rgba(255,255,255,0.1)"><div style="height:100%;width:'+Math.round(Math.min(n,YOGA_TOTAL)/YOGA_TOTAL*100)+'%;background:'+YOGA_C+';border-radius:999px"></div></div>'+
+      '<button onclick="yogaRun()" class="w-full mt-4 py-3.5 flex items-center justify-between px-5 font-headline text-base active:scale-95 transition-transform" style="border-radius:16px;background:linear-gradient(135deg,'+YOGA_C+',#9333ea);color:#fff;font-weight:700"><span>'+(done?'Ripeti una seduta':'Inizia Seduta (~'+s.min+' min)')+'</span><span class="material-symbols-outlined" style="'+FILL+'">play_arrow</span></button>'+
+    '</div></div>';
+  var list='<p class="font-label text-[10px] uppercase tracking-widest text-gray-400 font-semibold mt-5 mb-2.5">Le posizioni di oggi</p><div class="bento-card overflow-hidden" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+
     s.poses.map(function(p,i){ return yogaPoseRow(p,i,state.yogaOpen===String(i)); }).join('')+'</div>';
-  return head+list+'<p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mt-5 mb-2">Cambia obiettivo</p>'+goals+safety+lib;
+  return head+list+'<p class="font-label text-[10px] uppercase tracking-widest text-gray-400 font-semibold mt-5 mb-2.5">Cambia obiettivo</p>'+goals+safety+lib;
 }
 // ── Seduta guidata ─────────────────────────────────────────────────────
 var yogaTID=null;
@@ -9598,37 +9635,48 @@ function renderTrain(){
   function tabBase(){
     var KPhex={A:"#ffb693",B:"#e9c176",C:"#50dad1"};
     var sug=getSmartSuggestion();
-    return ["A","B","C"].map(function(k){
+    var hero='<div class="bento-card relative overflow-hidden p-4 mb-4" style="border-radius:22px;background:#0d1118;border-color:rgba(255,182,147,0.34)">'+
+      '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,182,147,0.18);color:#ffb693;border:1px solid rgba(255,182,147,0.4);font-weight:700">⏱ 25–35 min</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔔 1 Kettlebell</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔄 Rotazione A · B · C</span>'+
+        '</div>'+
+        '<p class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">La base completa per tutto il corpo</p>'+
+        '<p class="font-label text-xs text-gray-300 mt-1">Alterna i tre giorni in sequenza: potenza, forza e resistenza metabolica.</p>'+
+      '</div></div>';
+    return hero+["A","B","C"].map(function(k){
       var hex=KPhex[k]; var day=DAYS[k];
       var isSug=sug.type==="abc"&&sug.key===k;
       var isOpen=state.plan.openAcc===("day-"+k);
       var exNames=[...new Set((day.seq||[]).filter(function(e){return e.type!=="rest"&&e.name!=="Rest";}).map(function(e){return e.name;}))];
-      return '<div class="mb-2" style="border-left:2px solid '+hex+'">'+
-        '<div class="flex justify-between items-center px-4 py-3.5 bg-surface-container ghost-border active:scale-[0.99]"'+
+      return '<div class="bento-card overflow-hidden mb-3" style="border-radius:20px;background:'+(isSug?'radial-gradient(circle at 85% 15%,'+hex+'1c,rgba(13,17,24,0.95) 75%)':'rgba(13,17,24,0.9)')+';border-color:'+(isSug?hex+'66':'rgba(255,255,255,0.08)')+'">'+
+        '<div class="flex justify-between items-center px-4 py-4 cursor-pointer active:bg-white/5 transition-colors"'+
           ' data-day="'+k+'" onclick="toggleDayAcc(this.dataset.day)">'+
-          '<div>'+
-            '<span class="font-headline text-3xl" style="color:'+hex+'">GIORNO '+k+'</span>'+
-            '<span class="font-label text-[9px] text-gray-500 ml-2">'+day.subtitle+' · '+day.totalMin+"'</span>"+
+          '<div class="flex items-center gap-3 min-w-0">'+
+            '<span class="w-10 h-10 rounded-2xl flex items-center justify-center font-headline text-lg flex-shrink-0" style="background:'+hex+'20;color:'+hex+';border:1px solid '+hex+'44;font-weight:700">'+k+'</span>'+
+            '<div class="min-w-0">'+
+              '<p class="font-headline text-lg leading-tight" style="color:#f8fafc;font-weight:700">Giorno '+k+'</p>'+
+              '<p class="font-label text-xs text-gray-400 mt-0.5 truncate">'+day.subtitle+' · '+day.totalMin+' min</p>'+
+            '</div>'+
           '</div>'+
-          '<div class="flex items-center gap-2">'+
-            (isSug?'<span class="font-label text-[7px] uppercase tracking-widest px-1.5 py-0.5" style="background:'+hex+'22;color:'+hex+'">OGGI</span>':'')+
-            '<span class="material-symbols-outlined text-gray-600 text-sm" style="transition:transform .2s;transform:'+(isOpen?'rotate(180deg)':'none')+'">expand_more</span>'+
+          '<div class="flex items-center gap-2 flex-shrink-0">'+
+            (isSug?'<span class="font-label text-[10px] uppercase tracking-wider px-2.5 py-0.5 font-bold" style="border-radius:99px;background:'+hex+';color:#05070b">OGGI</span>':'')+
+            '<span class="material-symbols-outlined text-gray-400 text-lg" style="transition:transform .2s;transform:'+(isOpen?'rotate(180deg)':'none')+'">expand_more</span>'+
           '</div>'+
         '</div>'+
         (isOpen?
-          '<div class="bg-surface-container-low border-t border-white/5">'+
-            '<div class="px-4 pt-3 pb-2">'+
-              exNames.map(function(n){return '<div class="flex items-center gap-2 py-1 border-b border-white/5">'+
-                '<span class="w-1 h-1 rounded-full flex-shrink-0" style="background:'+hex+'"></span>'+
-                '<span class="font-label text-sm text-gray-300">'+n+'</span></div>';}).join('')+
+          '<div class="px-4 pb-4 pt-1 border-t border-white/5">'+
+            '<div class="flex flex-wrap gap-1.5 mb-3.5 mt-2">'+
+              exNames.map(function(n){return '<span class="font-label text-[11px] px-2.5 py-1" style="border-radius:99px;background:rgba(255,255,255,0.05);color:#cbd5e1;border:1px solid rgba(255,255,255,0.08)">'+n+'</span>';}).join('')+
             '</div>'+
-            '<div class="px-4 pb-4">'+
-              '<button data-wk="'+k+'" onclick="startWorkout(this.dataset.wk)"'+
-                ' class="w-full py-3.5 font-headline text-xl tracking-widest flex justify-between items-center px-5 active:scale-95"'+
-                ' style="background:linear-gradient(135deg,'+hex+','+hex+'bb);color:#000">'+
-                'START '+k+'<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">play_arrow</span>'+
-              '</button>'+
-            '</div>'+
+            '<button data-wk="'+k+'" onclick="startWorkout(this.dataset.wk)"'+
+              ' class="w-full py-3.5 font-headline text-base flex justify-between items-center px-5 active:scale-95 transition-transform"'+
+              ' style="border-radius:14px;background:linear-gradient(135deg,'+hex+','+hex+'cc);color:#05070b;font-weight:700">'+
+              '<span>Inizia Giorno '+k+'</span><span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">play_arrow</span>'+
+            '</button>'+
           '</div>':'')+
       '</div>';
     }).join('');
@@ -9636,27 +9684,33 @@ function renderTrain(){
 
   // ── TAB EXTRA (Alternativi) ─────────────────────────────────────
   function tabAlt(){
-    return Object.entries(CATEGORIE).map(function(e){
-      var catId=e[0],cat=e[1];
-      var wks=EXTRA_WORKOUTS.filter(function(w){return cat.ids.includes(w.id);});
-      var isOpen=state.plan.openAcc===catId;
-      return '<div class="mb-3">'+
-        '<button onclick="toggleAcc(\''+catId+'\')" class="w-full flex justify-between items-center p-3.5 bento-card active:scale-[0.99]" style="border-radius:16px">'+
-          '<div class="flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:'+cat.color+'"></span>'+
-            '<span class="font-headline text-base" style="font-weight:700">'+cat.label+'</span>'+
-            '<span class="font-label text-[11px] text-gray-400">· '+wks.length+'</span>'+
-          '</div>'+
-          '<span class="material-symbols-outlined text-gray-400 text-base" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
-        '</button>'+
-        (isOpen?'<div class="grid grid-cols-2 gap-2.5 mt-2.5">'+
-          wks.map(function(w){return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:112px;background:radial-gradient(circle at 85% 15%, '+cat.color+'1f, rgba(14,17,24,0.94) 70%)">'+
-            '<span class="font-label text-[10px] px-2 py-0.5 self-start" style="border-radius:99px;background:'+cat.color+'1f;color:'+cat.color+'">'+w.id+'</span>'+
-            '<div class="mt-2"><p class="font-headline text-sm leading-tight" style="font-weight:700">'+w.label+'</p>'+
-              '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+w.meta+'</p></div>'+
-          '</button>';}).join('')+
-        '</div>':'')+
-      '</div>';
-    }).join('');
+    var cats=Object.entries(CATEGORIE);
+    var sel=state.altCatFilter||cats[0][0];
+    var cur=CATEGORIE[sel]||cats[0][1];
+    var wks=EXTRA_WORKOUTS.filter(function(w){return cur.ids.includes(w.id);});
+    var hero='<div class="bento-card relative overflow-hidden p-4 mb-3.5" style="border-radius:22px;background:#0d1118;border-color:'+cur.color+'44">'+
+      '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:'+cur.color+'22;color:'+cur.color+';border:1px solid '+cur.color+'44;font-weight:700">⏱ 15–30 min</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔔 1 o 2 KB</span>'+
+        '</div>'+
+        '<p class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">Sessioni mirate extra</p>'+
+        '<p class="font-label text-xs text-gray-300 mt-1">Scegli l\'obiettivo qui sotto: forza pura, condizionamento o tecnica.</p>'+
+      '</div></div>';
+    var pills='<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4">'+cats.map(function(e){
+      var id=e[0], c=e[1], on=id===sel;
+      return '<button onclick="state.altCatFilter=\''+id+'\';render()" class="flex-shrink-0 px-3.5 py-2 font-label text-xs active:scale-95 transition-all" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?c.color:'rgba(255,255,255,0.1)')+';background:'+(on?c.color:'rgba(255,255,255,0.04)')+';color:'+(on?'#05070b':'#9aa3b2')+'">'+c.label+'</button>';
+    }).join('')+'</div>';
+    var grid='<div class="grid grid-cols-2 gap-2.5">'+
+      wks.map(function(w){return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:118px;background:radial-gradient(circle at 85% 15%, '+cur.color+'22, rgba(13,17,24,0.95) 72%);border-color:'+cur.color+'33">'+
+        '<div class="flex items-center justify-between w-full"><span class="font-label text-[10px] px-2 py-0.5 font-bold" style="border-radius:99px;background:'+cur.color+'22;color:'+cur.color+'">'+w.id+'</span><span class="text-base">'+(w.emoji||'⚡')+'</span></div>'+
+        '<div class="mt-2"><p class="font-headline text-sm leading-tight" style="font-weight:700;color:#f8fafc">'+w.label+'</p>'+
+          '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+w.meta+'</p></div>'+
+      '</button>';}).join('')+
+    '</div>';
+    return hero+pills+grid;
   }
 
   // ── TAB BELLPLEX ───────────────────────────────────────────────
@@ -9864,60 +9918,46 @@ function renderTrain(){
 
   function tabBodyweight(){
     var bwAll=EXTRA_WORKOUTS.filter(function(w){return w.id.indexOf("BWJ-")===0||w.id.indexOf("LTL-")===0;});
-    var h='<div class="p-4 mb-3" style="background:rgba(67,160,71,0.05);border-left:2px solid #43A047">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-1.5" style="color:#43A047">BODYWEIGHT JACKED + LIMITLESS</p>'+
-      '<p class="font-label text-[11px] text-gray-400 leading-relaxed mb-3">Circuiti a round — Jack Coulson. Un giro di tutti gli esercizi = 1 round, recupero breve tra un esercizio e l\'altro, piu lungo tra i round. Tu decidi quanti round fare in base a tempo ed energia. Beginner/Fase 1-3 sono a corpo libero, Limitless usa manubri/KB.</p>'+
-      '<div class="space-y-1.5 pt-2" style="border-top:1px solid rgba(67,160,71,0.15)">'+
-        bwProgressCardHTML('Bodyweight Jacked','#43A047')+
-        bwProgressCardHTML('Limitless','#f97316')+
+    var pSel=state.bwProgFilter||BW_PROGRAMS[0].id;
+    var prog=BW_PROGRAMS.filter(function(p){return p.id===pSel;})[0]||BW_PROGRAMS[0];
+    var phSel=state.bwPhaseFilter||prog.phases[0].id;
+    var ph=prog.phases.filter(function(x){return x.id===phSel;})[0]||prog.phases[0];
+    var wks=bwAll.filter(function(w){return w.program===prog.program && w.phase===ph.id;});
+
+    var h='<div class="bento-card relative overflow-hidden p-4 mb-3.5" style="border-radius:22px;background:#0d1118;border-color:'+prog.color+'44">'+
+      '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:'+prog.color+'22;color:'+prog.color+';border:1px solid '+prog.color+'44;font-weight:700">⏱ 15–30 min</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🤸 Circuiti a round</span>'+
+        '</div>'+
+        '<p class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">Forza a corpo libero e anelli</p>'+
+        '<p class="font-label text-xs text-gray-300 mt-1 mb-3">Decidi quanti round fare in base a tempo ed energia.</p>'+
+        '<div class="space-y-1 pt-2" style="border-top:1px solid rgba(255,255,255,0.08)">'+
+          bwProgressCardHTML('Bodyweight Jacked','#43A047')+
+          bwProgressCardHTML('Limitless','#f97316')+
+        '</div>'+
       '</div>'+
     '</div>';
 
-    h+=BW_PROGRAMS.map(function(prog){
-      var progOpen=state.plan.openAccProg===prog.id;
-      var progCount=bwSessionsForProgram(prog.program);
+    h+='<div class="flex gap-2 mb-2.5">'+BW_PROGRAMS.map(function(pr){
+      var on=pr.id===prog.id, cnt=bwSessionsForProgram(pr.program);
+      return '<button onclick="state.bwProgFilter=\''+pr.id+'\';state.bwPhaseFilter=\''+pr.phases[0].id+'\';render()" class="flex-1 py-2 px-3 font-label text-xs active:scale-95 transition-all truncate" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?pr.color:'rgba(255,255,255,0.1)')+';background:'+(on?pr.color:'rgba(255,255,255,0.04)')+';color:'+(on?'#05070b':'#9aa3b2')+'">'+pr.label+(cnt?' ('+cnt+')':'')+'</button>';
+    }).join('')+'</div>';
 
-      var inner='';
-      if(progOpen){
-        inner='<div class="pl-3 pt-1 pb-1 space-y-1">'+prog.phases.map(function(ph){
-          var wks=bwAll.filter(function(w){return w.program===prog.program && w.phase===ph.id;});
-          var accKey="bw_"+prog.id+"_"+ph.id;
-          var isOpen=state.plan.openAcc===accKey;
-          var sessCount=bwSessionsForPhase(prog.program, ph.id);
-          return '<div>'+
-            '<button onclick="toggleAcc(\''+accKey+'\')"'+
-              ' class="w-full flex justify-between items-center p-3 bg-surface-container ghost-border border-l-2 active:scale-[0.99]"'+
-              ' style="border-left-color:'+ph.color+'">'+
-              '<span class="font-headline text-base">'+ph.label+(sessCount?' <span class="font-label text-[10px] text-gray-500">('+sessCount+')</span>':'')+'</span>'+
-              '<span class="material-symbols-outlined text-gray-500 text-sm" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
-            '</button>'+
-            (isOpen?'<div class="space-y-px">'+
-              wks.map(function(w){
-                return '<div onclick="openExtraDetail(\''+w.id+'\')"'+
-                ' class="flex items-center gap-3 p-4 bg-surface-container-low cursor-pointer active:bg-surface-container">'+
-                '<span class="text-xl flex-shrink-0">'+w.emoji+'</span>'+
-                '<div class="flex-1 min-w-0">'+
-                  '<p class="font-headline text-base leading-none">'+w.label+'</p>'+
-                  '<p class="font-label text-[10px] text-gray-500 mt-1">'+w.totalMin+' min · '+w.roundsMin+'-'+w.roundsMax+' round · '+w.exercises.length+' esercizi</p>'+
-                '</div>'+
-                '<span class="material-symbols-outlined text-gray-700 text-sm">chevron_right</span>'+
-                '</div>';
-              }).join('')+
-            '</div>':'');
-        }).join('')+'</div>';
-      }
+    h+='<div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 mb-4">'+prog.phases.map(function(x){
+      var on=x.id===ph.id, sc=bwSessionsForPhase(prog.program, x.id);
+      return '<button onclick="state.bwPhaseFilter=\''+x.id+'\';render()" class="flex-shrink-0 px-3 py-1.5 font-label text-[11px] active:scale-95 transition-all" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?x.color:'rgba(255,255,255,0.08)')+';background:'+(on?x.color+'22':'rgba(255,255,255,0.03)')+';color:'+(on?x.color:'#9aa3b2')+'">'+x.label+(sc?' · '+sc:'')+'</button>';
+    }).join('')+'</div>';
 
-      return '<div class="mb-2">'+
-        '<button onclick="toggleAccProg(\''+prog.id+'\')"'+
-          ' class="w-full flex justify-between items-center p-4 bg-surface-container ghost-border border-l-2 active:scale-[0.99]"'+
-          ' style="border-left-color:'+prog.color+'">'+
-          '<span class="font-headline text-xl">'+prog.label+(progCount?' <span class="font-label text-[10px] text-gray-500">('+progCount+')</span>':'')+'</span>'+
-          '<span class="material-symbols-outlined text-gray-500 text-sm" style="transform:'+(progOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
-        '</button>'+
-        inner+
-      '</div>';
-    }).join('');
-
+    h+='<div class="grid grid-cols-2 gap-2.5">'+wks.map(function(w){
+      return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:122px;background:radial-gradient(circle at 85% 15%,'+ph.color+'20,rgba(13,17,24,0.95) 72%);border-color:'+ph.color+'33">'+
+        '<div class="flex items-center justify-between w-full"><span class="text-xl">'+w.emoji+'</span><span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.06);color:'+ph.color+'">'+w.totalMin+'\'</span></div>'+
+        '<div class="mt-2"><p class="font-headline text-sm leading-tight" style="font-weight:700;color:#f8fafc">'+w.label+'</p>'+
+          '<p class="font-label text-[11px] text-gray-400 mt-1">'+w.roundsMin+'–'+w.roundsMax+' round · '+w.exercises.length+' es.</p></div>'+
+      '</button>';
+    }).join('')+'</div>';
     return h;
   }
 
@@ -9931,17 +9971,28 @@ function renderTrain(){
     var lastDate={};
     (state.history||[]).forEach(function(x){ if(x.day&&x.day.indexOf("extra_K30-")===0&&!x.partial) lastDate[x.day.replace("extra_","")]=x.date; });
 
-    var h='<div class="p-4 mb-3" style="background:rgba(250,204,21,0.05);border-left:2px solid '+col+'">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-1.5" style="color:'+col+'">ONE KETTLEBELL · 30 DAYS</p>'+
-      '<div class="flex items-baseline justify-between mb-2">'+
-        '<span class="font-headline text-3xl">'+p.nDone+' <span class="text-gray-600 text-xl">/ '+p.total+'</span></span>'+
-        '<span class="font-label text-[10px] text-gray-500">livello '+scLbl+'</span>'+
+    var h='<div class="relative overflow-hidden mb-3" style="border-radius:16px;min-height:132px;background:linear-gradient(135deg,rgba(14,17,24,0.92),rgba(14,17,24,0.78)),url(\''+COVER_IMGS.kb+'\') center/cover no-repeat;border:1px solid rgba(255,255,255,0.08)">'+
+      '<div class="p-4 flex flex-col justify-between h-full">'+
+        '<div>'+
+          '<div class="flex items-center justify-between gap-2 mb-1">'+
+            '<span class="font-label text-[10px] uppercase tracking-[0.2em]" style="color:'+col+'">ONE KETTLEBELL · 30 DAYS</span>'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">Livello '+scLbl+'</span>'+
+          '</div>'+
+          '<div class="flex items-baseline justify-between mt-1">'+
+            '<span class="font-headline text-3xl text-white" style="font-weight:700">'+p.nDone+' <span class="text-gray-400 text-lg font-normal">/ '+p.total+' sessioni</span></span>'+
+            '<span class="font-label text-[11px] font-semibold" style="color:'+col+'">'+pct+'%</span>'+
+          '</div>'+
+          '<div class="flex flex-wrap gap-1.5 mt-2 mb-3">'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.07);color:#cbd5e1">📅 4 settimane</span>'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.07);color:#cbd5e1">🔔 1 Kettlebell</span>'+
+          '</div>'+
+          '<div class="w-full h-1.5 overflow-hidden mb-3" style="border-radius:99px;background:rgba(255,255,255,0.08)"><div style="height:100%;border-radius:99px;width:'+pct+'%;background:'+col+'"></div></div>'+
+        '</div>'+
+        (p.next
+          ? '<button onclick="openExtraDetail(\''+p.next.id+'\')" class="w-full py-3 px-4 flex justify-between items-center font-headline text-base tracking-wide active:scale-[0.98]" style="border-radius:12px;background:linear-gradient(135deg,'+col+','+col+'cc);color:#000;font-weight:700">'+
+              '<span>▶ '+p.next.label+' · '+p.next.title+'</span><span class="font-label text-[11px] font-semibold">~'+p.next.totalMin+'\'</span></button>'
+          : '<p class="font-headline text-lg" style="color:'+col+'">🏁 Programma completato</p>')+
       '</div>'+
-      '<div class="w-full h-1 mb-3" style="background:rgba(255,255,255,0.06)"><div style="height:100%;width:'+pct+'%;background:'+col+'"></div></div>'+
-      (p.next
-        ? '<button onclick="openExtraDetail(\''+p.next.id+'\')" class="w-full py-3.5 px-4 flex justify-between items-center font-headline text-lg tracking-wide active:scale-95" style="background:linear-gradient(135deg,'+col+','+col+'99);color:#000">'+
-            '<span>▶ '+p.next.label+' · '+p.next.title+'</span><span class="font-label text-[10px]">~'+p.next.totalMin+'\'</span></button>'
-        : '<p class="font-headline text-xl" style="color:'+col+'">🏁 Programma completato</p>')+
     '</div>';
 
     [1,2,3,4].forEach(function(wk){
@@ -9949,29 +10000,35 @@ function renderTrain(){
       var nW=days.filter(function(c){return c.id;}).length;
       var dW=days.filter(function(c){return c.id&&p.done[c.id];}).length;
       var isOpen=openW===wk;
-      h+='<div class="mb-2">'+
-        '<button onclick="k30ToggleWeek('+wk+')" class="w-full flex justify-between items-center p-4 bg-surface-container ghost-border border-l-2 active:scale-[0.99]" style="border-left-color:'+(dW===nW?col:col+'55')+'">'+
-          '<span class="font-headline text-lg">Settimana '+wk+' <span class="font-label text-[10px] text-gray-500">· '+K30_WEEKS[wk]+' · '+dW+'/'+nW+'</span></span>'+
-          '<span class="material-symbols-outlined text-gray-500 text-sm" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+      h+='<div class="mb-2.5 overflow-hidden" style="border-radius:14px;border:1px solid rgba(255,255,255,0.07);background:rgba(14,17,24,0.92)">'+
+        '<button onclick="k30ToggleWeek('+wk+')" class="w-full flex justify-between items-center p-3.5 text-left active:scale-[0.99]" style="background:'+(dW===nW?'rgba(250,204,21,0.08)':'rgba(255,255,255,0.02)')+'">'+
+          '<div class="flex items-center gap-2.5">'+
+            '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+col+'22;color:'+col+'">W'+wk+'</span>'+
+            '<span class="font-headline text-base text-white" style="font-weight:700">Settimana '+wk+' <span class="font-label text-[10px] text-gray-400 font-normal">· '+K30_WEEKS[wk]+'</span></span>'+
+          '</div>'+
+          '<div class="flex items-center gap-2">'+
+            '<span class="font-label text-[11px]" style="color:'+(dW===nW?col:'#94a3b8')+'">'+dW+'/'+nW+'</span>'+
+            '<span class="material-symbols-outlined text-gray-400 text-base" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+          '</div>'+
         '</button>';
       if(isOpen){
-        h+='<div class="space-y-px">'+days.map(function(c){
-          if(c.rest) return '<div class="flex items-center gap-3 px-4 py-2.5 bg-surface-container-low">'+
-            '<span class="font-headline text-base w-8 text-gray-700">'+c.d+'</span><span class="font-label text-xs text-gray-600">💤 Riposo</span></div>';
+        h+='<div class="p-2 space-y-1.5">'+days.map(function(c){
+          if(c.rest) return '<div class="flex items-center gap-3 px-3 py-2" style="border-radius:10px;background:rgba(255,255,255,0.02)">'+
+            '<span class="font-headline text-sm w-8 text-gray-600">'+c.d+'</span><span class="font-label text-xs text-gray-500">💤 Riposo</span></div>';
           var w=getExtraById(c.id), isDone=!!p.done[c.id], isNext=p.next&&p.next.id===c.id;
-          return '<div onclick="openExtraDetail(\''+c.id+'\')" class="flex items-center gap-3 px-4 py-3 cursor-pointer active:bg-surface-container" style="background:'+(isNext?col+'12':'#10161d')+(isNext?';border-left:2px solid '+col:'')+'">'+
-            '<span class="font-headline text-base w-8" style="color:'+(isDone?'#64748b':col)+'">'+c.d+'</span>'+
+          return '<div onclick="openExtraDetail(\''+c.id+'\')" class="flex items-center gap-3 px-3 py-2.5 cursor-pointer active:scale-[0.99]" style="border-radius:10px;background:'+(isNext?col+'18':'rgba(255,255,255,0.03)')+(isNext?';border:1px solid '+col+'55':';border:1px solid rgba(255,255,255,0.04)')+'">'+
+            '<span class="font-headline text-sm w-8" style="color:'+(isDone?'#64748b':col)+';font-weight:700">'+c.d+'</span>'+
             '<span class="text-lg">'+w.emoji+'</span>'+
-            '<div class="flex-1 min-w-0"><p class="font-headline text-base leading-none'+(isDone?' text-gray-500':'')+'">'+w.title+'</p>'+
-              '<p class="font-label text-[10px] text-gray-600 mt-1">~'+w.totalMin+' min'+(isDone&&lastDate[c.id]?' · fatto '+lastDate[c.id]:'')+'</p></div>'+
+            '<div class="flex-1 min-w-0"><p class="font-headline text-sm leading-tight'+(isDone?' text-gray-500':' text-white')+'" style="font-weight:600">'+w.title+'</p>'+
+              '<p class="font-label text-[10px] text-gray-500 mt-0.5">~'+w.totalMin+' min'+(isDone&&lastDate[c.id]?' · fatto '+lastDate[c.id]:'')+'</p></div>'+
             (isDone?'<span class="material-symbols-outlined text-base" style="color:'+col+';font-variation-settings:\'FILL\' 1">check_circle</span>'
-                   :'<span class="material-symbols-outlined text-gray-700 text-sm">chevron_right</span>')+
+                   :'<span class="material-symbols-outlined text-gray-600 text-sm">chevron_right</span>')+
           '</div>';
         }).join('')+'</div>';
       }
       h+='</div>';
     });
-    h+='<p class="font-label text-[10px] text-gray-600 mt-3 leading-relaxed">Da usare come blocco di 4 settimane al posto di KB A·B·C, non in aggiunta. Con il 16 kg parti da Beginner e alza il livello quando i complex restano puliti.</p>';
+    h+='<p class="font-label text-[11px] text-gray-500 mt-3 px-1 leading-relaxed">Da usare come blocco di 4 settimane al posto di KB A·B·C, non in aggiunta. Con il 16 kg parti da Beginner e alza il livello quando i complex restano puliti.</p>';
     return h;
   }
 
@@ -10119,10 +10176,18 @@ function renderTrain(){
   // ── TAB WING FOIL ──────────────────────────────────────────────
   function tabWingFoil(){
     var WF_IDS=["WFW","WF1","WF2","WF3","WFB"];
-    var h='<div class="p-4 mb-3" style="background:rgba(56,189,248,0.05);border-left:2px solid #38bdf8">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-1.5" style="color:#38bdf8">PREPARAZIONE WING FOIL</p>'+
-      '<p class="font-label text-[11px] text-gray-400 leading-relaxed mb-2">Equilibrio, stabilita del core, potenza dell anca e controllo delle spalle. 2-3 sessioni a settimana, tecnica prima del carico.</p>'+
-      '<p class="font-label text-[10px] leading-relaxed" style="color:#38bdf8">⚡ Deve lasciarti piu coordinato, non solo piu stanco.</p>'+
+    var h='<div class="bento-card relative overflow-hidden p-4 mb-4" style="border-radius:20px;background:#0d1118;border:1px solid rgba(56,189,248,0.28)">'+
+      '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<span class="font-label text-[10px] uppercase tracking-[0.2em]" style="color:#38bdf8">PREPARAZIONE WING FOIL</span>'+
+        '<h3 class="font-headline text-xl text-white mt-1" style="font-weight:700">Stabilità, Core & Potenza</h3>'+
+        '<p class="font-label text-[11px] text-gray-300 leading-relaxed mt-1">Equilibrio, potenza dell\'anca e controllo delle spalle. Deve lasciarti più coordinato, non solo più stanco.</p>'+
+        '<div class="flex flex-wrap gap-1.5 mt-3">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(56,189,248,0.16);color:#7dd3fc">🌊 2-3 sessioni/sett.</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🎯 Tecnica prima del carico</span>'+
+        '</div>'+
+      '</div>'+
     '</div>';
 
     h+='<div class="grid grid-cols-2 gap-2.5">';
@@ -10130,42 +10195,48 @@ function renderTrain(){
       var w=getExtraById(id);
       if(!w) return;
       var kbTxt = w.kb==='0'?'Corpo libero':w.kb==='2'?'2 KB':'1 KB';
-      h+='<button onclick="openExtraDetail(\''+id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:136px;background:radial-gradient(circle at 85% 15%, '+w.color+'22, rgba(14,17,24,0.94) 70%)">'+
+      h+='<button onclick="openExtraDetail(\''+id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="border-radius:16px;min-height:136px;background:radial-gradient(circle at 85% 15%, '+w.color+'24, rgba(14,17,24,0.95) 72%);border:1px solid rgba(255,255,255,0.08)">'+
         '<div class="flex items-center justify-between w-full mb-2">'+
           '<span class="text-xl">'+w.emoji+'</span>'+
-          '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+w.color+'1f;color:'+w.color+'">'+kbTxt+'</span>'+
+          '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+w.color+'22;color:'+w.color+'">'+kbTxt+'</span>'+
         '</div>'+
-        '<div class="w-full"><p class="font-headline text-sm leading-tight truncate" style="font-weight:700">'+w.label+'</p>'+
+        '<div class="w-full"><p class="font-headline text-sm leading-tight truncate text-white" style="font-weight:700">'+w.label+'</p>'+
           '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+w.desc+'</p>'+
-          '<p class="font-label text-[10px] text-gray-500 mt-1.5">'+w.totalMin+'\' · '+w.exercises.length+' es.</p></div>'+
+          '<p class="font-label text-[10px] text-gray-400 mt-1.5">⏱ '+w.totalMin+'\' · '+w.exercises.length+' es.</p></div>'+
       '</button>';
     });
     h+='</div>';
+
     // Settimana tipo
-    h+='<div class="p-4 mt-4" style="background:rgba(255,255,255,0.02);border:1px solid rgba(90,65,54,0.25)">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-3">SETTIMANA TIPO</p>';
-    [['Lunedi','WF Complex — 2-3 round','#0284c7'],
-     ['Mercoledi','Balance & Core — 15 min','#22d3ee'],
-     ['Venerdi','WF Base o WF Dynamic','#38bdf8'],
-     ['Giorno in acqua','Solo wing foil, niente pesi','#7dd3fc']].forEach(function(r){
-      h+='<div class="flex justify-between items-center py-2" style="border-bottom:1px solid rgba(255,255,255,0.05)">'+
-        '<p class="font-label text-[10px] text-gray-500">'+r[0]+'</p>'+
-        '<span class="font-label text-[10px] text-right" style="color:'+r[2]+'">'+r[1]+'</span>'+
+    h+='<div class="p-4 mt-4" style="border-radius:16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08)">'+
+      '<p class="font-label text-[10px] uppercase tracking-[0.2em] text-gray-400 mb-2.5">SETTIMANA TIPO</p>';
+    [['Lunedì','WF Complex — 2-3 round','#0284c7'],
+     ['Mercoledì','Balance & Core — 15 min','#22d3ee'],
+     ['Venerdì','WF Base o WF Dynamic','#38bdf8'],
+     ['Giorno in acqua','Solo wing foil, niente pesi','#7dd3fc']].forEach(function(r,idx,arr){
+      h+='<div class="flex justify-between items-center py-2" style="'+(idx<arr.length-1?'border-bottom:1px solid rgba(255,255,255,0.06)':'')+'">'+
+        '<p class="font-label text-[11px] text-gray-400">'+r[0]+'</p>'+
+        '<span class="font-label text-[11px] text-right font-semibold" style="color:'+r[2]+'">'+r[1]+'</span>'+
       '</div>';
     });
     h+='</div>';
 
-    // Progressione
-    h+='<div class="p-4 mt-3" style="background:rgba(56,189,248,0.04);border-left:2px solid #38bdf8">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-2" style="color:#38bdf8">PROGRESSIONE 6 SETTIMANE</p>';
+    // Progressione (collassabile)
+    h+='<details class="mt-3 overflow-hidden" style="border-radius:16px;background:rgba(56,189,248,0.05);border:1px solid rgba(56,189,248,0.18)">'+
+      '<summary class="p-3.5 cursor-pointer flex items-center justify-between font-label text-[11px] uppercase tracking-[0.16em]" style="color:#38bdf8;list-style:none">'+
+        '<span>📈 Progressione 6 settimane</span>'+
+        '<span class="material-symbols-outlined text-base">expand_more</span>'+
+      '</summary>'+
+      '<div class="px-4 pb-4 pt-1 space-y-2.5">';
     [['Sett. 1-2','2-3 round · carichi conservativi · massima attenzione alla tecnica'],
-     ['Sett. 3-4','3-4 round · aumenta la continuita, riduci le pause'],
-     ['Sett. 5-6','3-4 round · lavora su fluidita e controllo, non serve alzare il peso']].forEach(function(r){
-      h+='<div class="mb-2"><p class="font-headline text-sm" style="color:#38bdf8">'+r[0]+'</p>'+
-        '<p class="font-label text-[10px] text-gray-400 leading-relaxed">'+r[1]+'</p></div>';
+     ['Sett. 3-4','3-4 round · aumenta la continuità, riduci le pause'],
+     ['Sett. 5-6','3-4 round · lavora su fluidità e controllo, non serve alzare il peso']].forEach(function(r){
+      h+='<div><p class="font-headline text-sm text-white" style="color:#7dd3fc;font-weight:700">'+r[0]+'</p>'+
+        '<p class="font-label text-[11px] text-gray-300 leading-relaxed">'+r[1]+'</p></div>';
     });
-    h+='<p class="font-label text-[10px] text-gray-500 mt-3 leading-relaxed">Non aumentare peso, volume e densita nello stesso momento.</p>';
-    h+='</div>';
+    h+='<p class="font-label text-[11px] text-gray-400 pt-1 leading-relaxed">Non aumentare peso, volume e densità nello stesso momento.</p>'+
+      '</div>'+
+    '</details>';
 
     return h;
   }
@@ -14488,8 +14559,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.14";
+var APP_VERSION = "v2.15";
 var APP_CHANGELOG = [
+  {v:"v2.15", data:"27/12/2026", items:[
+    "Completato il restyling Editorial Dark Glass & User-Friendly su tutte le rimanenti schede allenamento: KB A·B·C, 30 Days KB, Forza & Tecnica, Bodyweight Jacked & Limitless, 50 Piegamenti, Yoga & Mobilità e Wing Foil",
+    "Hero fotografiche dedicate con badge rapidi, griglie Bento arrotondate, filtri a pillola e guide/regole collassabili",
+    "Aggiornata cache Service Worker (forge-v2-15)"
+  ]},
   {v:"v2.14", data:"27/12/2026", items:[
     "Singole schede ridisegnate in chiave user-friendly ed Editorial Dark Glass (KDP-26 Densità in 3 passi semplici, Complex KB con pillole livello e thumbnail YouTube, Flow KB con selettore rapido «Come ti senti oggi?», AXE Aerobico con guida espandibile, Salto della Corda con calendario compattabile)",
     "Aggiornata cache Service Worker (forge-v2-14)"

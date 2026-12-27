@@ -1,4 +1,4 @@
-const CACHE = 'forge-v2-14';
+const CACHE = 'forge-v2-15';
 const CORE = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
