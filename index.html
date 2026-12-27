@@ -8997,58 +8997,63 @@ function renderBreathSession(){
   if(!b.g||b.g.phaseIdx!==b.phaseIdx) b.g=bgInit(b.phaseIdx);
   var gv=bgAdvance(b.g,0,{phaseId:phase.id,holdSec:breathHoldSec(),pacer:breathPacerOn()});
 
-  return `<div class="screen bg-background" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;">
-    <div class="flex-shrink-0 flex items-center justify-between px-5 pt-5 pb-3">
-      <button onclick="breathEndNow()" class="p-1"><span class="material-symbols-outlined text-gray-600">close</span></button>
-      <p class="font-label text-[9px] uppercase tracking-widest text-gray-500">FASE ${b.phaseIdx+1} DI ${BREATH_PHASES.length}</p>
-      <button onclick="bsToggle()" class="flex items-center justify-center active:scale-95" style="width:44px;height:44px;color:${bsOn()?BREATH_COLOR:'#8a94a4'}" title="Suoni">
-        <span class="material-symbols-outlined">${bsOn()?'volume_up':'volume_off'}</span></button>
+  var zenBg=(typeof COVER_IMGS!=='undefined'&&COVER_IMGS.prana)?COVER_IMGS.prana:'';
+  return `<div class="screen relative" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#07090f;padding-top:0">
+    ${zenBg?`<img src="${zenBg}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.2;filter:blur(14px) saturate(1.08);transform:scale(1.08);pointer-events:none">`:''}
+    <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(80,218,209,0.14) 0%,rgba(9,12,18,0.88) 48%,rgba(5,7,11,0.98) 100%);pointer-events:none"></div>
+
+    <div class="flex-shrink-0 relative z-10 flex items-center justify-between px-5 pt-4 pb-3" style="background:rgba(9,12,18,0.7);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.06)">
+      <button onclick="breathEndNow()" class="w-9 h-9 flex items-center justify-center active:scale-90" style="border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08)"><span class="material-symbols-outlined text-gray-300 text-base">close</span></button>
+      <span class="font-label text-[10px] uppercase tracking-[0.2em] px-3 py-1" style="border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);color:#e2e8f0">ZEN FLOW · FASE ${b.phaseIdx+1} / ${BREATH_PHASES.length}</span>
+      <button onclick="bsToggle()" class="w-9 h-9 flex items-center justify-center active:scale-95" style="border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08);color:${bsOn()?BREATH_COLOR:'#8a94a4'}" title="Suoni">
+        <span class="material-symbols-outlined text-base">${bsOn()?'volume_up':'volume_off'}</span></button>
     </div>
 
-    <div class="flex-1 flex flex-col items-center justify-center px-6 overflow-y-auto py-4">
-      <p class="font-label text-[10px] uppercase tracking-widest mb-2" style="color:${BREATH_COLOR}">${phase.title}</p>
+    <div class="flex-1 flex flex-col items-center justify-center px-6 overflow-y-auto py-4 relative z-10">
+      <span class="font-label text-[10px] uppercase tracking-[0.2em] px-3 py-0.5 mb-2" style="border-radius:99px;background:${BREATH_COLOR}1a;color:${BREATH_COLOR};border:1px solid ${BREATH_COLOR}33">${phase.title}</span>
 
-      <span data-breath-timer class="font-headline mb-3" style="font-size:28px;color:${BREATH_COLOR}99">${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}</span>
+      <span data-breath-timer class="font-headline mb-3" style="font-size:30px;font-weight:700;color:${BREATH_COLOR};text-shadow:0 0 18px ${BREATH_COLOR}44">${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}</span>
 
-      <div onclick="breathBubbleTap()" class="relative flex items-center justify-center mb-3" style="width:${showP2Scale?200:230}px;height:${showP2Scale?200:230}px">
+      <div onclick="breathBubbleTap()" class="relative flex items-center justify-center mb-3 cursor-pointer" style="width:${showP2Scale?200:230}px;height:${showP2Scale?200:230}px">
         <div class="absolute inset-0 rounded-full" style="border:1px solid ${BREATH_COLOR}33"></div>
-        <div data-bubble class="absolute inset-0 rounded-full" style="transform:scale(${gv.scale.toFixed(3)});opacity:${gv.opacity!=null?gv.opacity.toFixed(2):(gv.step==="hold"?0.95:0.8)};background:radial-gradient(circle at 50% 40%,${BREATH_COLOR}66,${BREATH_COLOR}22 60%,${BREATH_COLOR}0a 75%);box-shadow:0 0 40px ${BREATH_COLOR}33;will-change:transform"></div>
+        <div class="absolute inset-3 rounded-full" style="border:1px dashed ${BREATH_COLOR}28"></div>
+        <div data-bubble class="absolute inset-0 rounded-full" style="transform:scale(${gv.scale.toFixed(3)});opacity:${gv.opacity!=null?gv.opacity.toFixed(2):(gv.step==="hold"?0.95:0.8)};background:radial-gradient(circle at 50% 40%,${BREATH_COLOR}66,${BREATH_COLOR}22 60%,${BREATH_COLOR}0a 75%);box-shadow:0 0 46px ${BREATH_COLOR}38;will-change:transform"></div>
         <div class="relative z-10 text-center px-4 pointer-events-none">
-          <p data-bubble-label class="font-headline text-2xl leading-tight" style="color:#e1e2e7">${gv.label}</p>
+          <p data-bubble-label class="font-headline text-2xl leading-tight" style="color:#f8fafc;font-weight:700">${gv.label}</p>
           <p data-bubble-sub class="font-label text-[10px] uppercase tracking-widest mt-1" style="color:${BREATH_COLOR}">${gv.sub||'&nbsp;'}</p>
         </div>
       </div>
 
       ${phase.id==="p3"?`<div class="flex items-center gap-1.5 mb-3">
-        <span class="font-label text-[9px] uppercase tracking-widest text-gray-600 mr-1">pausa</span>
+        <span class="font-label text-[10px] uppercase tracking-widest text-gray-400 mr-1">pausa</span>
         ${[3,5,8].map(s=>`<button onclick="breathSetHold(${s})" class="font-label text-[11px] px-3 py-1.5 active:scale-95"
-          style="border:1px solid ${breathHoldSec()===s?BREATH_COLOR:'rgba(90,65,54,0.3)'};color:${breathHoldSec()===s?BREATH_COLOR:'#64748b'};background:${breathHoldSec()===s?BREATH_COLOR+'1a':'transparent'}">${s}"</button>`).join('')}
+          style="border-radius:99px;border:1px solid ${breathHoldSec()===s?BREATH_COLOR:'rgba(255,255,255,0.12)'};color:${breathHoldSec()===s?BREATH_COLOR:'#94a3b8'};background:${breathHoldSec()===s?BREATH_COLOR+'22':'rgba(255,255,255,0.04)'}">${s}"</button>`).join('')}
       </div>`:''}
-      ${(phase.id==="p1"||phase.id==="p2")?`<button onclick="breathTogglePacer()" class="font-label text-[10px] uppercase tracking-widest px-3 py-1.5 mb-3 active:scale-95"
-          style="border:1px solid ${breathPacerOn()?BREATH_COLOR:'rgba(90,65,54,0.3)'};color:${breathPacerOn()?BREATH_COLOR:'#64748b'}">Guida ritmo ${breathPacerOn()?(phase.id==="p1"?'ON · naturale':'ON · 4" / 6"'):'OFF'}</button>`:''}
-      ${phase.id==="p4"&&bsOn()?`<button onclick="bsToggleWaves()" class="flex items-center gap-1.5 font-label text-[10px] uppercase tracking-widest px-3 py-1.5 mb-3 active:scale-95"
-          style="border:1px solid ${bsWavesOn()?BREATH_COLOR:'rgba(90,65,54,0.3)'};color:${bsWavesOn()?BREATH_COLOR:'#64748b'}"><span class="material-symbols-outlined" style="font-size:15px">waves</span>Onde del mare ${bsWavesOn()?'ON':'OFF'}</button>`:''}
+      ${(phase.id==="p1"||phase.id==="p2")?`<button onclick="breathTogglePacer()" class="font-label text-[10px] uppercase tracking-widest px-3.5 py-1.5 mb-3 active:scale-95"
+          style="border-radius:99px;border:1px solid ${breathPacerOn()?BREATH_COLOR:'rgba(255,255,255,0.14)'};background:${breathPacerOn()?BREATH_COLOR+'1a':'rgba(255,255,255,0.04)'};color:${breathPacerOn()?BREATH_COLOR:'#94a3b8'}">Guida ritmo ${breathPacerOn()?(phase.id==="p1"?'ON · naturale':'ON · 4" / 6"'):'OFF'}</button>`:''}
+      ${phase.id==="p4"&&bsOn()?`<button onclick="bsToggleWaves()" class="flex items-center gap-1.5 font-label text-[10px] uppercase tracking-widest px-3.5 py-1.5 mb-3 active:scale-95"
+          style="border-radius:99px;border:1px solid ${bsWavesOn()?BREATH_COLOR:'rgba(255,255,255,0.14)'};background:${bsWavesOn()?BREATH_COLOR+'1a':'rgba(255,255,255,0.04)'};color:${bsWavesOn()?BREATH_COLOR:'#94a3b8'}"><span class="material-symbols-outlined" style="font-size:15px">waves</span>Onde del mare ${bsWavesOn()?'ON':'OFF'}</button>`:''}
 
-      <p class="font-label text-sm text-gray-400 text-center leading-relaxed max-w-xs mb-5">${phase.copy}</p>
+      <p class="font-label text-xs text-gray-300 text-center leading-relaxed max-w-xs mb-4 px-4 py-2.5" style="border-radius:16px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08)">${phase.copy}</p>
 
       ${showP2Scale?`<div class="w-full mb-2">
-        <p class="font-label text-[9px] uppercase tracking-widest text-gray-600 text-center mb-2">COME TI SENTI ADESSO?</p>
+        <p class="font-label text-[9px] uppercase tracking-widest text-gray-400 text-center mb-2">COME TI SENTI ADESSO?</p>
         <div class="flex flex-wrap justify-center gap-1.5">
           ${P2_SCALE.map(o=>`<button data-o="${o}" onclick="breathSetP2FeelingUI(this.dataset.o)"
-            class="font-label text-[10px] px-2.5 py-1.5 active:scale-95 transition-transform"
-            style="background:${b.p2Feeling===o?BREATH_COLOR+'22':'transparent'};border:1px solid ${b.p2Feeling===o?BREATH_COLOR:'rgba(90,65,54,0.3)'};color:${b.p2Feeling===o?BREATH_COLOR:'#64748b'}">${o}</button>`).join('')}
+            class="font-label text-[10px] px-3 py-1.5 active:scale-95 transition-transform"
+            style="border-radius:99px;background:${b.p2Feeling===o?BREATH_COLOR+'22':'rgba(255,255,255,0.04)'};border:1px solid ${b.p2Feeling===o?BREATH_COLOR:'rgba(255,255,255,0.1)'};color:${b.p2Feeling===o?BREATH_COLOR:'#94a3b8'}">${o}</button>`).join('')}
         </div>
         ${showWarning?`<p class="font-label text-xs text-center mt-3" style="color:#ffb4ab">Riduci lo sforzo e torna a una respirazione naturale.</p>`:''}
       </div>`:''}
     </div>
 
-    <div class="flex-shrink-0 px-5 pb-8 flex gap-2">
+    <div class="flex-shrink-0 relative z-10 px-5 pb-7 pt-3 flex gap-2.5" style="border-radius:24px 24px 0 0;background:rgba(12,16,24,0.88);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,0.08)">
       <button onclick="breathTogglePause()"
-        class="flex-1 py-4 font-headline text-lg tracking-widest active:scale-95 transition-transform"
-        style="border:1px solid ${BREATH_COLOR}77;color:${BREATH_COLOR}">${b.phase==="paused"?"RIPRENDI":"PAUSA"}</button>
+        class="flex-1 py-3.5 font-headline text-base tracking-wider active:scale-95 transition-transform"
+        style="border-radius:14px;border:1px solid ${BREATH_COLOR}55;background:${BREATH_COLOR}1a;color:${BREATH_COLOR};font-weight:700">${b.phase==="paused"?"▶ Riprendi":"⏸ Pausa"}</button>
       <button onclick="breathEndNow()"
-        class="flex-1 py-4 font-headline text-lg tracking-widest active:scale-95 transition-transform text-gray-600"
-        style="border:1px solid rgba(90,65,54,0.3)">TERMINA</button>
+        class="flex-1 py-3.5 font-headline text-base tracking-wider active:scale-95 transition-transform text-gray-300"
+        style="border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1)">Termina</button>
     </div>
   </div>`;
 }
@@ -10437,62 +10442,54 @@ function renderTrain(){
       }
       state.trainSubTab='lm'; render(); window.scrollTo(0,0);
     };
+    var todaySug=(typeof getWorkoutSuggestion==='function')?getWorkoutSuggestion():null;
+    var rawTodayTitle=todaySug&&todaySug.title?String(todaySug.title).replace(/\s*\(.*?\)\s*/g,'').trim():'';
+    if(rawTodayTitle.length>18) rawTodayTitle=rawTodayTitle.slice(0,17).trim()+'…';
+    var todayPillTxt=rawTodayTitle?('Oggi: '+escapeHtml(rawTodayTitle)):'Piano di oggi';
+    var todayPillAct=(todaySug&&todaySug.action)?forgeStartDirect(todaySug.action):"switchTab('home')";
     var quickHero=(f==='all'&&tf==='all')?(
-      '<div class="bento-card relative overflow-hidden p-4 mb-3.5" style="border-radius:22px;background:#0d1118;border:1px solid rgba(200,241,105,0.48);box-shadow:0 0 26px rgba(200,241,105,0.12)">'+
-        '<img src="'+COVER_IMGS.follow+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.65;object-position:75% center;pointer-events:none">'+
-        '<div style="position:absolute;inset:0;background:linear-gradient(95deg,rgba(13,17,24,0.96) 28%,rgba(13,17,24,0.42) 100%);pointer-events:none"></div>'+
-        '<div class="relative z-10">'+
-          '<span class="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 inline-block mb-2" style="border-radius:99px;background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.42)">FOLLOW ALONG</span>'+
-          '<h2 class="font-headline text-xl leading-tight" style="font-weight:700;color:#f3f6fc">Allenati con i Video</h2>'+
-          '<p class="font-label text-[12px] text-gray-300 mt-1 mb-3.5">LeoMoves · Strength Side · Google Drive · '+nFollowVid+' video</p>'+
-          '<div class="flex items-center justify-between gap-2">'+
-            '<div class="flex items-center gap-1.5">'+
-              [10,15,20,30].map(function(m){return '<button onclick="openFollowByMin('+m+')" class="w-8 h-8 rounded-full font-label text-[11px] flex items-center justify-center active:scale-90 transition-transform" style="background:rgba(13,17,24,0.75);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;font-weight:600;backdrop-filter:blur(6px)">'+m+'\'</button>';}).join('')+
-            '</div>'+
-            '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="px-3.5 py-2 font-label text-[12px] flex items-center gap-1 active:scale-95 transition-transform flex-shrink-0" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">Scegli video <span class="material-symbols-outlined" style="font-size:15px">chevron_right</span></button>'+
+      '<div class="flex items-center justify-between gap-2 mb-3.5">'+
+        '<h2 class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">Scegli il tuo<br>allenamento</h2>'+
+        '<button onclick="'+todayPillAct+'" class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 font-label text-[11px] active:scale-95 transition-transform" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700;box-shadow:0 0 20px rgba(200,241,105,0.28)"><span class="material-symbols-outlined" style="font-size:15px">today</span>'+todayPillTxt+'</button>'+
+      '</div>'+
+      '<div class="space-y-3 mb-5">'+
+        '<button onclick="state.trainFilter=\'kb\';state.trainTagFilter=\'all\';render()" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(200,241,105,0.34);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
+          '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 30%;pointer-events:none">'+
+          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
+          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">FORZA · 25–35 MIN</span>'+
+          '<div class="relative z-10 mt-6">'+
+            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Kettlebell &amp; Forza</p>'+
+            '<p class="font-label text-[12px] text-gray-300 mt-0.5">KB A·B·C, KDP-26, Complex, Flow &amp; AXE</p>'+
           '</div>'+
-        '</div>'+
-      '</div>'+
-      '<div class="mb-5">'+
-        '<div class="flex items-center justify-between mb-2.5">'+
-          '<h3 class="font-headline text-base" style="font-weight:700;color:#f3f6fc">Cosa alleni oggi?</h3>'+
-          '<button onclick="var el=document.getElementById(\'forge-pillars\');if(el)el.scrollIntoView({behavior:\'smooth\'})" class="font-label text-[12px] text-gray-400 flex items-center gap-0.5 active:scale-95">Vedi tutti <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span></button>'+
-        '</div>'+
-        '<div class="grid grid-cols-2 gap-2.5">'+
-          '<button onclick="state.trainFilter=\'kb\';state.trainTagFilter=\'all\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(200,241,105,0.36)">'+
-            '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
-            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(200,241,105,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
-            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#c8f169">fitness_center</span>'+
-            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Forza &amp; Kettlebell</p>'+
-            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">7 programmi</p>'+
-          '</button>'+
-          '<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'cardio\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(251,146,60,0.36)">'+
-            '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
-            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(251,146,60,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
-            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#fb923c">bolt</span>'+
-            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Fiato &amp; Metabolico</p>'+
-            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">AXE · Corda · HIIT</p>'+
-          '</button>'+
-          '<button onclick="state.trainFilter=\'body\';state.trainTagFilter=\'forza\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(34,197,94,0.36)">'+
-            '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
-            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(34,197,94,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
-            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#22c55e">accessibility_new</span>'+
-            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Corpo Libero</p>'+
-            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">BW · 50 Push-up · Foil</p>'+
-          '</button>'+
-          '<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'mobilita\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(56,189,248,0.36)">'+
-            '<img src="'+COVER_IMGS.yoga+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
-            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(56,189,248,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
-            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#38bdf8">air</span>'+
-            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Mobilità &amp; Respiro</p>'+
-            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">Flow · Yoga · Daily</p>'+
-          '</button>'+
-        '</div>'+
-      '</div>'+
-      '<div class="grid grid-cols-3 gap-2 mb-4">'+
-        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(34,197,94,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(34,197,94,0.34)"><span class="text-base block mb-0.5">🎥</span><span class="font-label text-[11px] block font-semibold" style="color:#f3f6fc">Follow Along</span></button>'+
-        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(255,182,147,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(255,182,147,0.34)"><span class="text-base block mb-0.5">🔔</span><span class="font-label text-[11px] block font-semibold" style="color:#ffb693">Kettlebell</span></button>'+
-        '<button onclick="openSmartBuilder()" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(167,139,250,0.24),rgba(14,17,24,0.94) 70%);border-color:rgba(167,139,250,0.34)"><span class="text-base block mb-0.5">✨</span><span class="font-label text-[11px] block font-semibold" style="color:#a78bfa">Mix AI</span></button>'+
+        '</button>'+
+        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(251,113,133,0.36);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
+          '<img src="'+COVER_IMGS.follow+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 25%;pointer-events:none">'+
+          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
+          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#fb7185;color:#0A0E14;font-weight:700">VIDEO · 10–30 MIN</span>'+
+          '<span class="material-symbols-outlined relative z-10 self-center" style="font-size:40px;color:rgba(255,255,255,0.88);text-shadow:0 4px 16px rgba(0,0,0,0.6)">play_circle</span>'+
+          '<div class="relative z-10">'+
+            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Follow Along Video</p>'+
+            '<p class="font-label text-[12px] text-gray-300 mt-0.5">LeoMoves · Strength Side · Google Drive ('+nFollowVid+' video)</p>'+
+          '</div>'+
+        '</button>'+
+        '<button onclick="state.trainFilter=\'body\';state.trainTagFilter=\'forza\';render()" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(56,189,248,0.36);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
+          '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 35%;pointer-events:none">'+
+          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
+          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#38bdf8;color:#0A0E14;font-weight:700">CORPO LIBERO · 15–35 MIN</span>'+
+          '<div class="relative z-10 mt-6">'+
+            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Bodyweight &amp; Core</p>'+
+            '<p class="font-label text-[12px] text-gray-300 mt-0.5">Jacked, Limitless, 50 Push-up &amp; Salto della Corda</p>'+
+          '</div>'+
+        '</button>'+
+        '<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'mobilita\';render()" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(167,139,250,0.36);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
+          '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 35%;pointer-events:none">'+
+          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
+          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#a78bfa;color:#0A0E14;font-weight:700">SPORT &amp; MOBILITÀ · 20–45 MIN</span>'+
+          '<div class="relative z-10 mt-6">'+
+            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Wing Foil, Yoga &amp; Daily</p>'+
+            '<p class="font-label text-[12px] text-gray-300 mt-0.5">Flessibilità, equilibrio, recupero e agilità</p>'+
+          '</div>'+
+        '</button>'+
       '</div>'):'';
     var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Allenamenti</h1>')+
       quickHero+
@@ -11784,96 +11781,105 @@ function renderWimHof(){
   var WHC="#50dad1";
   var half=WH_SPEEDS[whSpeedKey()];
   var gv=whView(ph,WH_STATE.b||whBreathInit(),performance.now()-(WH_STATE.t0||performance.now()),half,WH_CONFIG.recoveryHold);
+  var whBg=(typeof COVER_IMGS!=='undefined'&&COVER_IMGS.wimhof)?COVER_IMGS.wimhof:'';
+  function zenWrap(content){
+    return `<div class="screen relative" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;background:#07090f;padding-top:0">
+      ${whBg?`<img src="${whBg}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.2;filter:blur(14px) saturate(1.08);transform:scale(1.08);pointer-events:none">`:''}
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(80,218,209,0.14) 0%,rgba(9,12,18,0.88) 48%,rgba(5,7,11,0.98) 100%);pointer-events:none"></div>
+      ${content}
+    </div>`;
+  }
   function header(title){
-    return `<div class="flex-shrink-0 flex justify-between items-center px-5 pt-5 pb-3" style="border-bottom:1px solid rgba(80,218,209,0.15)">
-      <div>
-        <p class="font-label text-[9px] uppercase tracking-widest text-gray-500">Round ${round} · Wim Hof</p>
-        <p class="font-headline text-xl" style="color:${WHC}">${title}</p>
+    return `<div class="flex-shrink-0 relative z-10 flex justify-between items-center px-5 pt-4 pb-3" style="background:rgba(9,12,18,0.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div class="flex items-center gap-2.5">
+        <span class="font-label text-[10px] uppercase tracking-[0.18em] px-2.5 py-1" style="border-radius:99px;background:rgba(80,218,209,0.14);color:${WHC};border:1px solid rgba(80,218,209,0.3)">ZEN FLOW · R${round}</span>
+        <p class="font-headline text-lg text-white" style="font-weight:700">${title}</p>
       </div>
-      <button onclick="whExit()" class="w-8 h-8 flex items-center justify-center" style="background:rgba(255,255,255,0.05)">
-        <span class="material-symbols-outlined text-gray-500 text-base">close</span>
+      <button onclick="whExit()" class="w-9 h-9 flex items-center justify-center active:scale-90" style="border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08)">
+        <span class="material-symbols-outlined text-gray-300 text-base">close</span>
       </button>
     </div>`;
   }
   function bubble(inner,onTap){
-    return `<div ${onTap?`onclick="${onTap}"`:''} class="relative flex items-center justify-center" style="width:240px;height:240px">
+    return `<div ${onTap?`onclick="${onTap}"`:''} class="relative flex items-center justify-center cursor-pointer" style="width:240px;height:240px">
       <div class="absolute inset-0 rounded-full" style="border:1px solid ${WHC}33"></div>
-      <div data-wh-bubble class="absolute inset-0 rounded-full" style="transform:scale(${gv.scale.toFixed(3)});opacity:${gv.opacity.toFixed(2)};background:radial-gradient(circle at 50% 40%,${WHC}66,${WHC}22 60%,${WHC}0a 75%);box-shadow:0 0 44px ${WHC}33;will-change:transform"></div>
+      <div class="absolute inset-3 rounded-full" style="border:1px dashed ${WHC}28"></div>
+      <div data-wh-bubble class="absolute inset-0 rounded-full" style="transform:scale(${gv.scale.toFixed(3)});opacity:${gv.opacity.toFixed(2)};background:radial-gradient(circle at 50% 40%,${WHC}66,${WHC}22 60%,${WHC}0a 75%);box-shadow:0 0 46px ${WHC}38;will-change:transform"></div>
       <div class="relative z-10 text-center px-4 pointer-events-none">${inner}</div>
     </div>`;
   }
   function roundsStrip(){
     if(!WH_STATE.retentionLog.length) return '';
-    return `<div class="flex gap-6 mt-5">${WH_STATE.retentionLog.map(function(r){return `<div class="text-center">
-      <p class="font-label text-[8px] uppercase text-gray-600 mb-1">Round ${r.round}</p>
-      <p class="font-headline text-lg" style="color:rgba(80,218,209,0.5)">${r.sec>59?Math.floor(r.sec/60)+"'"+String(r.sec%60).padStart(2,'0')+'"':r.sec+'"'}</p>
+    return `<div class="flex gap-3 mt-5 px-4 py-2" style="border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07)">${WH_STATE.retentionLog.map(function(r){return `<div class="text-center px-2">
+      <p class="font-label text-[9px] uppercase text-gray-400 mb-0.5">R${r.round}</p>
+      <p class="font-headline text-base" style="color:${WHC};font-weight:700">${r.sec>59?Math.floor(r.sec/60)+"'"+String(r.sec%60).padStart(2,'0')+'"':r.sec+'"'}</p>
     </div>`;}).join("")}</div>`;
   }
-  var safety=`<p class="font-label text-[10px] text-center text-gray-600 leading-relaxed">Seduto o sdraiato · mai in acqua o alla guida · se ti gira la testa torna a respirare normalmente</p>`;
+  var safety=`<p class="font-label text-[10px] text-center text-gray-400 leading-relaxed">Seduto o sdraiato · mai in acqua o alla guida · se ti gira la testa torna a respirare normalmente</p>`;
 
   // RETENTION — apnea a polmoni vuoti
   if(ph==='retention'){
-    return `<div class="screen bg-background" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;">
+    return zenWrap(`
       ${header('Apnea')}
-      <div class="flex-1 flex flex-col items-center justify-center px-5">
-        ${bubble(`<p data-wh-label class="font-headline text-xl" style="color:#e1e2e7">${gv.label}</p>
-          <div class="kdp-timer-num" id="wh-ret-timer" style="font-size:56px;color:${WHC}">${WH_STATE.retentionSec}"</div>
+      <div class="flex-1 flex flex-col items-center justify-center px-5 relative z-10">
+        ${bubble(`<p data-wh-label class="font-headline text-xl" style="color:#f8fafc;font-weight:700">${gv.label}</p>
+          <div class="kdp-timer-num" id="wh-ret-timer" style="font-size:56px;font-weight:700;color:${WHC}">${WH_STATE.retentionSec}"</div>
           <p data-wh-sub class="font-label text-[9px] uppercase tracking-widest mt-1" style="color:${WHC}">${gv.sub}</p>`,'whEndRetention()')}
         ${roundsStrip()}
       </div>
-      <div class="flex-shrink-0 px-5 pb-8 pt-3">
+      <div class="flex-shrink-0 relative z-10 px-5 pb-7 pt-3" style="border-radius:24px 24px 0 0;background:rgba(12,16,24,0.88);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,0.08)">
         <button onclick="whEndRetention()"
-          class="w-full py-5 font-headline text-xl tracking-wide active:scale-95 transition-transform"
-          style="background:linear-gradient(135deg,${WHC},#00aba2);color:#000">Respiro — inizia il recupero</button>
+          class="w-full py-4 font-headline text-lg tracking-wide active:scale-95 transition-transform"
+          style="border-radius:16px;background:linear-gradient(135deg,${WHC},#00aba2);color:#000;font-weight:700">Respiro — inizia il recupero</button>
       </div>
-    </div>`;
+    `);
   }
 
   // RECOVERY — inspira profondo e trattieni
   if(ph==='recovery'){
     var lastLog=WH_STATE.retentionLog[WH_STATE.retentionLog.length-1];
-    return `<div class="screen bg-background" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;">
+    return zenWrap(`
       ${header('Recupero')}
-      <div class="flex-1 flex flex-col items-center justify-center px-5">
-        ${lastLog?`<p class="font-label text-[10px] uppercase tracking-widest text-gray-500 mb-4">Apnea round ${lastLog.round}: <span style="color:${WHC}">${lastLog.sec>59?Math.floor(lastLog.sec/60)+"' "+String(lastLog.sec%60).padStart(2,'0')+'"':lastLog.sec+'"'}</span></p>`:''}
-        ${bubble(`<p data-wh-label class="font-headline text-2xl" style="color:#e1e2e7">${gv.label}</p>
-          <p data-wh-sub class="font-headline text-4xl mt-1" style="color:#e9c176">${gv.sub}</p>`)}
+      <div class="flex-1 flex flex-col items-center justify-center px-5 relative z-10">
+        ${lastLog?`<span class="font-label text-[10px] uppercase tracking-widest px-3 py-1 mb-4" style="border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);color:#cbd5e1">Apnea round ${lastLog.round}: <span style="color:${WHC};font-weight:700">${lastLog.sec>59?Math.floor(lastLog.sec/60)+"' "+String(lastLog.sec%60).padStart(2,'0')+'"':lastLog.sec+'"'}</span></span>`:''}
+        ${bubble(`<p data-wh-label class="font-headline text-2xl" style="color:#f8fafc;font-weight:700">${gv.label}</p>
+          <p data-wh-sub class="font-headline text-4xl mt-1" style="color:#e9c176;font-weight:700">${gv.sub}</p>`)}
       </div>
-      <div class="flex-shrink-0 px-5 pb-8">
-        <p class="font-label text-[10px] text-center text-gray-600">Poi espira e torna a respirare normalmente</p>
+      <div class="flex-shrink-0 relative z-10 px-5 pb-8">
+        <p class="font-label text-[11px] text-center text-gray-400">Poi espira e torna a respirare normalmente</p>
       </div>
-    </div>`;
+    `);
   }
 
   // BREATHING — bolla guidata, apnea automatica dopo l'ultimo respiro
   var canGoApnea=WH_STATE.breathCount>=25;
   var sp=whSpeedKey();
-  return `<div class="screen bg-background" style="height:100vh;display:flex;flex-direction:column;overflow:hidden;">
+  return zenWrap(`
     ${header('Respirazione')}
-    <div class="h-0.5 flex-shrink-0" style="background:rgba(255,255,255,0.06)">
-      <div id="wh-prog" style="height:100%;width:${Math.min(WH_STATE.breathCount/cfg.breathsPerRound*100,100)}%;background:${WHC};transition:width 0.3s"></div>
+    <div class="h-[3px] flex-shrink-0 relative z-10" style="background:rgba(255,255,255,0.06)">
+      <div id="wh-prog" style="height:100%;border-radius:99px;width:${Math.min(WH_STATE.breathCount/cfg.breathsPerRound*100,100)}%;background:${WHC};box-shadow:0 0 8px ${WHC}88;transition:width 0.3s"></div>
     </div>
-    <div class="flex-1 flex flex-col items-center justify-center px-5 overflow-y-auto py-3">
-      ${bubble(`<p data-wh-label class="font-headline text-2xl leading-tight" style="color:#e1e2e7">${gv.label}</p>
-        <p class="font-headline leading-none mt-1" style="font-size:44px;color:${WHC}"><span id="wh-breath-count">${WH_STATE.breathCount}</span><span class="text-xl" style="color:${WHC}88"> / ${cfg.breathsPerRound}</span></p>
+    <div class="flex-1 flex flex-col items-center justify-center px-5 overflow-y-auto py-3 relative z-10">
+      ${bubble(`<p data-wh-label class="font-headline text-2xl leading-tight" style="color:#f8fafc;font-weight:700">${gv.label}</p>
+        <p class="font-headline leading-none mt-1" style="font-size:44px;font-weight:700;color:${WHC}"><span id="wh-breath-count">${WH_STATE.breathCount}</span><span class="text-xl" style="color:${WHC}88"> / ${cfg.breathsPerRound}</span></p>
         <p data-wh-sub class="font-label text-[9px] uppercase tracking-widest mt-1" style="color:${WHC}">${gv.sub}</p>`)}
       <div class="flex items-center gap-1.5 mt-5">
-        <span class="font-label text-[9px] uppercase tracking-widest text-gray-600 mr-1">ritmo</span>
+        <span class="font-label text-[10px] uppercase tracking-widest text-gray-400 mr-1">ritmo</span>
         ${[['lento','Lento'],['standard','Standard'],['veloce','Veloce']].map(o=>`<button onclick="whSetSpeed('${o[0]}')" class="font-label text-[11px] px-3 py-1.5 active:scale-95"
-          style="border:1px solid ${sp===o[0]?WHC:'rgba(90,65,54,0.3)'};color:${sp===o[0]?WHC:'#64748b'};background:${sp===o[0]?WHC+'1a':'transparent'}">${o[1]}</button>`).join('')}
+          style="border-radius:99px;border:1px solid ${sp===o[0]?WHC:'rgba(255,255,255,0.12)'};color:${sp===o[0]?WHC:'#94a3b8'};background:${sp===o[0]?WHC+'22':'rgba(255,255,255,0.04)'}">${o[1]}</button>`).join('')}
       </div>
       ${roundsStrip()}
     </div>
-    <div class="flex-shrink-0 px-5 pb-6 pt-3 space-y-3">
+    <div class="flex-shrink-0 relative z-10 px-5 pb-6 pt-3 space-y-3" style="border-radius:24px 24px 0 0;background:rgba(12,16,24,0.88);backdrop-filter:blur(18px);border-top:1px solid rgba(255,255,255,0.08)">
       <button id="wh-apn-btn" onclick="whGoApnea()"
-        class="w-full py-4 font-headline text-lg tracking-wide flex justify-between items-center px-5 active:scale-95 transition-transform"
-        style="background:linear-gradient(135deg,${WHC},#00aba2);color:#000;display:${canGoApnea?'flex':'none'}">
+        class="w-full py-3.5 font-headline text-base tracking-wide flex justify-between items-center px-5 active:scale-95 transition-transform"
+        style="border-radius:16px;background:linear-gradient(135deg,${WHC},#00aba2);color:#000;font-weight:700;display:${canGoApnea?'flex':'none'}">
         Apnea subito (<span class="wh-apn-n">${WH_STATE.breathCount}</span> respiri)
         <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">pause_circle</span>
       </button>
       ${safety}
     </div>
-  </div>`;
+  `);
 }
 
 
@@ -14675,8 +14681,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.19";
+var APP_VERSION = "v2.20";
 var APP_CHANGELOG = [
+  {v:"v2.20", data:"27/12/2026", items:[
+    "Pre-schede Allenamenti ridisegnate in stile Opzione 1 (Editorial Photo): grandi card fotografiche widescreen con badge durata/categoria e pillola «Oggi» sempre in cima",
+    "Sessioni attive di respiro (Breath Routine & Wim Hof) allineate allo stile Opzione A (Zen Flow) con sfondo sfumato, bolla rituale tratteggiata, pillole arrotondate e dock glass",
+    "Aggiornata cache Service Worker (forge-v2-20)"
+  ]},
   {v:"v2.19", data:"27/12/2026", items:[
     "Schede attive Daily (Mattino & Sera) ridisegnate in versione Zen & Flow: sfondo sfumato, anello SVG luminoso animato, card esercizio arrotondate e dock comandi glass",
     "Aggiornata cache Service Worker (forge-v2-19)"
