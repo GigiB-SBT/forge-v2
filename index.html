@@ -7520,7 +7520,7 @@ function startExtraWorkout(id){
   const w = getExtraById(id);
   if(!w) return;
   const isBP = id.startsWith('BP');
-  const title = isBP ? (w.label + ' — ' + w.title) : w.label;
+  const title = (isBP && w.title && w.title !== w.label) ? (w.label + ' — ' + w.title) : w.label;
   const sub = w.meta || '';
   forgeShowTrans(title, sub, function(){
     startExtraWorkoutImmediate(id);
@@ -10638,19 +10638,62 @@ function forgeShowTrans(title, sub, cb){
     ov = document.createElement('div');
     ov.id = 'forge-trans-overlay';
     ov.className = 'kdp-trans';
-    ov.style.cssText = 'background:rgba(0,0,0,0.97);backdrop-filter:blur(18px)';
-    ov.innerHTML = '<span class="font-label text-[10px] uppercase tracking-widest px-3 py-1 mb-4" style="border-radius:99px;background:rgba(200,241,105,0.14);color:#c8f169;border:1px solid rgba(200,241,105,0.3)">Preparati</span>'+
-      '<div class="kdp-trans-name" id="forge-trans-name" style="color:#f3f6fc;font-weight:700"></div>' +
-      '<div class="kdp-trans-sub" id="forge-trans-sub" style="color:#9aa3b2;margin-top:6px"></div>' +
-      '<div style="width:168px;height:168px;border-radius:999px;margin-top:32px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(200,241,105,0.16),rgba(13,17,24,0.95) 75%);border:2px solid rgba(200,241,105,0.45);box-shadow:0 0 36px rgba(200,241,105,0.2)">'+
-        '<div class="kdp-trans-count" id="forge-trans-count" style="font-family:\'JetBrains Mono\',\'DM Sans\',monospace;font-size:84px;font-weight:700;color:#c8f169;line-height:1">5</div>'+
-      '</div>';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#07090f;overflow:hidden;padding:24px';
     document.body.appendChild(ov);
   }
+  var bgImg = (typeof COVER_IMGS !== 'undefined')
+    ? (/WIM HOF|MOBILIT|YOGA/i.test(title) ? COVER_IMGS.yoga : /PUSH|BODY|CORDA|SALTO/i.test(title) ? COVER_IMGS.bw : COVER_IMGS.kb)
+    : '';
+  var circ = 540.35; // 2 * Math.PI * 86
+  ov.innerHTML =
+    (bgImg ? '<img id="forge-trans-bg" src="'+bgImg+'" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.26;filter:blur(10px) saturate(1.1);transform:scale(1.08);pointer-events:none">' : '')+
+    '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,rgba(200,241,105,0.12) 0%,rgba(10,13,20,0.86) 45%,rgba(5,7,11,0.97) 100%);pointer-events:none"></div>'+
+    '<div class="relative z-10 flex flex-col items-center justify-between w-full h-full max-w-sm mx-auto py-8">'+
+      '<div class="flex flex-col items-center text-center mt-4">'+
+        '<span class="inline-flex items-center gap-2 font-label text-[10px] uppercase tracking-[0.22em] px-3.5 py-1.5 mb-5" style="border-radius:99px;background:rgba(200,241,105,0.12);color:#c8f169;border:1px solid rgba(200,241,105,0.3);backdrop-filter:blur(12px)">'+
+          '<span style="width:6px;height:6px;border-radius:99px;background:#c8f169;box-shadow:0 0 8px #c8f169"></span>PREPARATI'+
+        '</span>'+
+        '<h2 id="forge-trans-name" class="font-headline text-white leading-tight tracking-tight" style="font-size:clamp(1.65rem,6.5vw,2.25rem);font-weight:700;text-shadow:0 4px 20px rgba(0,0,0,0.6)"></h2>'+
+        '<p id="forge-trans-sub" class="font-label text-[11px] uppercase tracking-[0.16em] text-gray-300 mt-3 px-3.5 py-1.5" style="border-radius:99px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);backdrop-filter:blur(10px)"></p>'+
+      '</div>'+
+      '<div class="relative flex items-center justify-center my-4" style="width:204px;height:204px">'+
+        '<div style="position:absolute;inset:18px;border-radius:999px;background:radial-gradient(circle,rgba(200,241,105,0.16),rgba(13,17,24,0.88) 72%);box-shadow:0 0 48px rgba(200,241,105,0.18)"></div>'+
+        '<svg width="204" height="204" viewBox="0 0 204 204" style="transform:rotate(-90deg);position:relative;z-index:2">'+
+          '<circle cx="102" cy="102" r="86" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"></circle>'+
+          '<circle id="forge-trans-ring" cx="102" cy="102" r="86" fill="none" stroke="#c8f169" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="0" style="transition:stroke-dashoffset 0.9s linear;filter:drop-shadow(0 0 10px rgba(200,241,105,0.55))"></circle>'+
+        '</svg>'+
+        '<div class="absolute inset-0 flex flex-col items-center justify-center z-10">'+
+          '<div id="forge-trans-count" style="font-family:\'JetBrains Mono\',\'DM Sans\',monospace;font-size:74px;font-weight:700;color:#c8f169;line-height:1;text-shadow:0 0 24px rgba(200,241,105,0.35)">5</div>'+
+          '<span class="font-label text-[9px] uppercase tracking-[0.22em] text-gray-400 mt-1.5">PARTENZA</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="flex items-center gap-2.5 w-full mb-2">'+
+        '<button id="forge-trans-cancel" type="button" class="flex-1 py-3 px-4 font-label text-xs uppercase tracking-wider text-gray-300 active:scale-[0.97]" style="border-radius:14px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(10px)">Annulla</button>'+
+        '<button id="forge-trans-skip" type="button" class="flex-[1.5] py-3 px-4 font-headline text-sm uppercase tracking-wider active:scale-[0.97]" style="border-radius:14px;background:#c8f169;color:#0b1016;font-weight:700;box-shadow:0 8px 24px rgba(200,241,105,0.22)">Inizia subito ▶</button>'+
+      '</div>'+
+    '</div>';
+
   document.getElementById('forge-trans-name').textContent = title;
-  document.getElementById('forge-trans-sub').textContent = sub;
+  var subEl = document.getElementById('forge-trans-sub');
+  if(sub){ subEl.textContent = sub; subEl.style.display = 'inline-block'; }
+  else { subEl.style.display = 'none'; }
+
+  var ringEl = document.getElementById('forge-trans-ring');
+  var countEl = document.getElementById('forge-trans-count');
   var n = 5;
-  document.getElementById('forge-trans-count').textContent = n;
+  countEl.textContent = n;
+  ringEl.style.strokeDashoffset = '0';
+
+  document.getElementById('forge-trans-skip').onclick = function(){
+    if(FORGE_TRANS_IV){ clearInterval(FORGE_TRANS_IV); FORGE_TRANS_IV = null; }
+    ov.classList.remove('show');
+    cb();
+  };
+  document.getElementById('forge-trans-cancel').onclick = function(){
+    if(FORGE_TRANS_IV){ clearInterval(FORGE_TRANS_IV); FORGE_TRANS_IV = null; }
+    ov.classList.remove('show');
+  };
+
   ov.classList.add('show');
   // beep leggero
   try{
@@ -10669,7 +10712,8 @@ function forgeShowTrans(title, sub, cb){
       ov.classList.remove('show');
       cb();
     } else {
-      document.getElementById('forge-trans-count').textContent = n;
+      countEl.textContent = n;
+      ringEl.style.strokeDashoffset = String(((5 - n) / 5) * circ);
       try{
         var ctx2 = getAudioCtx();
         var o2=ctx2.createOscillator(); var g2=ctx2.createGain();
@@ -14559,8 +14603,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.15";
+var APP_VERSION = "v2.16";
 var APP_CHANGELOG = [
+  {v:"v2.16", data:"27/12/2026", items:[
+    "Schermata di countdown pre-allenamento («Preparati») ridisegnata in stile Editorial Dark Glass & Zen Flow: sfondo fotografico sfumato contestuale, anello SVG animato, pillola metadati e pulsanti rapidi «Inizia subito» / «Annulla»",
+    "Risolto titolo duplicato (es. «PD Special — PD Special») all'avvio dei complex",
+    "Aggiornata cache Service Worker (forge-v2-16)"
+  ]},
   {v:"v2.15", data:"27/12/2026", items:[
     "Completato il restyling Editorial Dark Glass & User-Friendly su tutte le rimanenti schede allenamento: KB A·B·C, 30 Days KB, Forza & Tecnica, Bodyweight Jacked & Limitless, 50 Piegamenti, Yoga & Mobilità e Wing Foil",
     "Hero fotografiche dedicate con badge rapidi, griglie Bento arrotondate, filtri a pillola e guide/regole collassabili",
