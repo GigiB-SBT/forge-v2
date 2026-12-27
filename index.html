@@ -10442,54 +10442,62 @@ function renderTrain(){
       }
       state.trainSubTab='lm'; render(); window.scrollTo(0,0);
     };
-    var todaySug=(typeof getWorkoutSuggestion==='function')?getWorkoutSuggestion():null;
-    var rawTodayTitle=todaySug&&todaySug.title?String(todaySug.title).replace(/\s*\(.*?\)\s*/g,'').trim():'';
-    if(rawTodayTitle.length>18) rawTodayTitle=rawTodayTitle.slice(0,17).trim()+'…';
-    var todayPillTxt=rawTodayTitle?('Oggi: '+escapeHtml(rawTodayTitle)):'Piano di oggi';
-    var todayPillAct=(todaySug&&todaySug.action)?forgeStartDirect(todaySug.action):"switchTab('home')";
     var quickHero=(f==='all'&&tf==='all')?(
-      '<div class="flex items-center justify-between gap-2 mb-3.5">'+
-        '<h2 class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">Scegli il tuo<br>allenamento</h2>'+
-        '<button onclick="'+todayPillAct+'" class="flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 font-label text-[11px] active:scale-95 transition-transform" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700;box-shadow:0 0 20px rgba(200,241,105,0.28)"><span class="material-symbols-outlined" style="font-size:15px">today</span>'+todayPillTxt+'</button>'+
+      '<div class="bento-card relative overflow-hidden p-4 mb-3.5" style="border-radius:22px;background:#0d1118;border:1px solid rgba(200,241,105,0.48);box-shadow:0 0 26px rgba(200,241,105,0.12)">'+
+        '<img src="'+COVER_IMGS.follow+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.65;object-position:75% center;pointer-events:none">'+
+        '<div style="position:absolute;inset:0;background:linear-gradient(95deg,rgba(13,17,24,0.96) 28%,rgba(13,17,24,0.42) 100%);pointer-events:none"></div>'+
+        '<div class="relative z-10">'+
+          '<span class="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 inline-block mb-2" style="border-radius:99px;background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.42)">FOLLOW ALONG</span>'+
+          '<h2 class="font-headline text-xl leading-tight" style="font-weight:700;color:#f3f6fc">Allenati con i Video</h2>'+
+          '<p class="font-label text-[12px] text-gray-300 mt-1 mb-3.5">LeoMoves · Strength Side · Google Drive · '+nFollowVid+' video</p>'+
+          '<div class="flex items-center justify-between gap-2">'+
+            '<div class="flex items-center gap-1.5">'+
+              [10,15,20,30].map(function(m){return '<button onclick="openFollowByMin('+m+')" class="w-8 h-8 rounded-full font-label text-[11px] flex items-center justify-center active:scale-90 transition-transform" style="background:rgba(13,17,24,0.75);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;font-weight:600;backdrop-filter:blur(6px)">'+m+'\'</button>';}).join('')+
+            '</div>'+
+            '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="px-3.5 py-2 font-label text-[12px] flex items-center gap-1 active:scale-95 transition-transform flex-shrink-0" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">Scegli video <span class="material-symbols-outlined" style="font-size:15px">chevron_right</span></button>'+
+          '</div>'+
+        '</div>'+
       '</div>'+
-      '<div class="space-y-3 mb-5">'+
-        '<button onclick="state.trainFilter=\'kb\';state.trainTagFilter=\'all\';render()" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(200,241,105,0.34);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
-          '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 30%;pointer-events:none">'+
-          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
-          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">FORZA · 25–35 MIN</span>'+
-          '<div class="relative z-10 mt-6">'+
-            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Kettlebell &amp; Forza</p>'+
-            '<p class="font-label text-[12px] text-gray-300 mt-0.5">KB A·B·C, KDP-26, Complex, Flow &amp; AXE</p>'+
-          '</div>'+
-        '</button>'+
-        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(251,113,133,0.36);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
-          '<img src="'+COVER_IMGS.follow+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 25%;pointer-events:none">'+
-          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
-          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#fb7185;color:#0A0E14;font-weight:700">VIDEO · 10–30 MIN</span>'+
-          '<span class="material-symbols-outlined relative z-10 self-center" style="font-size:40px;color:rgba(255,255,255,0.88);text-shadow:0 4px 16px rgba(0,0,0,0.6)">play_circle</span>'+
-          '<div class="relative z-10">'+
-            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Follow Along Video</p>'+
-            '<p class="font-label text-[12px] text-gray-300 mt-0.5">LeoMoves · Strength Side · Google Drive ('+nFollowVid+' video)</p>'+
-          '</div>'+
-        '</button>'+
-        '<button onclick="state.trainFilter=\'body\';state.trainTagFilter=\'forza\';render()" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(56,189,248,0.36);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
-          '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 35%;pointer-events:none">'+
-          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
-          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#38bdf8;color:#0A0E14;font-weight:700">CORPO LIBERO · 15–35 MIN</span>'+
-          '<div class="relative z-10 mt-6">'+
-            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Bodyweight &amp; Core</p>'+
-            '<p class="font-label text-[12px] text-gray-300 mt-0.5">Jacked, Limitless, 50 Push-up &amp; Salto della Corda</p>'+
-          '</div>'+
-        '</button>'+
-        '<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'mobilita\';render()" class="bento-card relative overflow-hidden w-full text-left flex flex-col justify-between p-4 active:scale-[0.98] transition-transform" style="min-height:148px;border-radius:22px;background:#0d1118;border:1px solid rgba(167,139,250,0.36);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
-          '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.72;object-position:center 35%;pointer-events:none">'+
-          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,16,0.28) 0%,rgba(8,11,16,0.58) 50%,rgba(8,11,16,0.95) 100%);pointer-events:none"></div>'+
-          '<span class="relative z-10 self-start font-label text-[10px] uppercase tracking-wider px-2.5 py-1" style="border-radius:99px;background:#a78bfa;color:#0A0E14;font-weight:700">SPORT &amp; MOBILITÀ · 20–45 MIN</span>'+
-          '<div class="relative z-10 mt-6">'+
-            '<p class="font-headline text-xl leading-tight text-white" style="font-weight:700">Wing Foil, Yoga &amp; Daily</p>'+
-            '<p class="font-label text-[12px] text-gray-300 mt-0.5">Flessibilità, equilibrio, recupero e agilità</p>'+
-          '</div>'+
-        '</button>'+
+      '<div class="mb-5">'+
+        '<div class="flex items-center justify-between mb-2.5">'+
+          '<h3 class="font-headline text-base" style="font-weight:700;color:#f3f6fc">Cosa alleni oggi?</h3>'+
+          '<button onclick="var el=document.getElementById(\'forge-pillars\');if(el)el.scrollIntoView({behavior:\'smooth\'})" class="font-label text-[12px] text-gray-400 flex items-center gap-0.5 active:scale-95">Vedi tutti <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span></button>'+
+        '</div>'+
+        '<div class="grid grid-cols-2 gap-2.5">'+
+          '<button onclick="state.trainFilter=\'kb\';state.trainTagFilter=\'all\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(200,241,105,0.36)">'+
+            '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(200,241,105,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
+            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#c8f169">fitness_center</span>'+
+            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Forza &amp; Kettlebell</p>'+
+            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">7 programmi</p>'+
+          '</button>'+
+          '<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'cardio\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(251,146,60,0.36)">'+
+            '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(251,146,60,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
+            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#fb923c">bolt</span>'+
+            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Fiato &amp; Metabolico</p>'+
+            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">AXE · Corda · HIIT</p>'+
+          '</button>'+
+          '<button onclick="state.trainFilter=\'body\';state.trainTagFilter=\'forza\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(34,197,94,0.36)">'+
+            '<img src="'+COVER_IMGS.bw+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(34,197,94,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
+            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#22c55e">accessibility_new</span>'+
+            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Corpo Libero</p>'+
+            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">BW · 50 Push-up · Foil</p>'+
+          '</button>'+
+          '<button onclick="state.trainFilter=\'all\';state.trainTagFilter=\'mobilita\';render()" class="bento-card relative overflow-hidden p-3.5 text-center flex flex-col items-center justify-center active:scale-95 transition-transform" style="min-height:118px;border-radius:20px;background:#0d1118;border-color:rgba(56,189,248,0.36)">'+
+            '<img src="'+COVER_IMGS.yoga+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+            '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 30%,rgba(56,189,248,0.16),rgba(13,17,24,0.88) 80%);pointer-events:none"></div>'+
+            '<span class="material-symbols-outlined relative z-10 mb-2" style="font-size:28px;color:#38bdf8">air</span>'+
+            '<p class="font-headline text-sm leading-tight relative z-10" style="font-weight:700;color:#f3f6fc">Mobilità &amp; Respiro</p>'+
+            '<p class="font-label text-[11px] text-gray-300 mt-1 relative z-10">Flow · Yoga · Daily</p>'+
+          '</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="grid grid-cols-3 gap-2 mb-4">'+
+        '<button onclick="state.trainSubTab=\'lm\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(34,197,94,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(34,197,94,0.34)"><span class="text-base block mb-0.5">🎥</span><span class="font-label text-[11px] block font-semibold" style="color:#f3f6fc">Follow Along</span></button>'+
+        '<button onclick="state.trainSubTab=\'base\';render();window.scrollTo(0,0)" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(255,182,147,0.22),rgba(14,17,24,0.94) 70%);border-color:rgba(255,182,147,0.34)"><span class="text-base block mb-0.5">🔔</span><span class="font-label text-[11px] block font-semibold" style="color:#ffb693">Kettlebell</span></button>'+
+        '<button onclick="openSmartBuilder()" class="bento-card py-2.5 px-2 text-center active:scale-95 transition-transform" style="border-radius:16px;background:radial-gradient(circle at 80% 15%,rgba(167,139,250,0.24),rgba(14,17,24,0.94) 70%);border-color:rgba(167,139,250,0.34)"><span class="text-base block mb-0.5">✨</span><span class="font-label text-[11px] block font-semibold" style="color:#a78bfa">Mix AI</span></button>'+
       '</div>'):'';
     var out=(noTitle?'':'<h1 class="font-headline text-3xl leading-none mb-4" style="font-weight:700">Allenamenti</h1>')+
       quickHero+
@@ -11326,24 +11334,36 @@ function mrTick(){
   var remaining=MR_STATE.exDuration-MR_STATE.sec;
   // Aggiorna DOM direttamente se possibile
   var el=document.getElementById('mr-timer');
-  if(el) el.textContent=remaining>0?remaining+'"':'✓';
+  if(el){
+    el.textContent=remaining>0?remaining+'"':'✓';
+    if(remaining<=5&&remaining>0) el.style.color='#ffb4ab';
+  }
   var prog=document.getElementById('mr-prog');
   if(prog) prog.style.width=(MR_STATE.sec/MR_STATE.exDuration*100)+'%';
   var arc=document.getElementById('mr-arc');
-  if(arc){ var c=2*Math.PI*44; arc.setAttribute('stroke-dasharray',(c*Math.max(0,remaining)/MR_STATE.exDuration)+' '+c); }
+  if(arc){
+    var c=2*Math.PI*44;
+    arc.setAttribute('stroke-dasharray',(c*Math.max(0,remaining)/MR_STATE.exDuration)+' '+c);
+    if(remaining<=5&&remaining>0) arc.setAttribute('stroke','#ffb4ab');
+  }
+  var rlbl=document.getElementById('mr-ring-label');
+  if(rlbl){
+    if(remaining<=5&&remaining>0){ rlbl.textContent='CAMBIO TRA '+remaining; rlbl.style.color='#ffb4ab'; }
+    else { rlbl.textContent='RESPIRO LENTO'; rlbl.style.color='#9ca3af'; }
+  }
   if(mrEve()&&MR_STATE.sec===Math.floor(MR_STATE.exDuration/2)&&remaining>0){
     bsBell(660,0.9,0.22); setTimeout(function(){ bsBell(880,1.1,0.2); },180);
     if(navigator.vibrate) navigator.vibrate([60,60,60]);
     var sd=document.getElementById('mr-side'); if(sd&&ex.side){ sd.textContent='⇄ Ora l\'altro lato'; sd.style.opacity='1'; }
   }
-  if(remaining<=3&&remaining>0){
+  if(remaining<=5&&remaining>0){
     try{var ctx=getAudioCtx();
       var o=ctx.createOscillator(),g=ctx.createGain();
       o.connect(g);g.connect(ctx.destination);
-      o.type='sine';o.frequency.value=660;
-      g.gain.setValueAtTime(0.1,ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.1);
-      o.start(ctx.currentTime);o.stop(ctx.currentTime+0.15);}catch(e){}
+      o.type='sine';o.frequency.value=(remaining===1?880:remaining<=3?740:660);
+      g.gain.setValueAtTime(0.16,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.12);
+      o.start(ctx.currentTime);o.stop(ctx.currentTime+0.14);}catch(e){}
   }
   if(MR_STATE.sec>=MR_STATE.exDuration){
     MR_STATE.sec=0;
@@ -11484,7 +11504,7 @@ function renderMorningWorkout(){
         </svg>
         <div class="flex flex-col items-center justify-center relative z-10">
           <div class="kdp-timer-num" id="mr-timer" style="font-size:${numSize};font-weight:700;color:${glowCol};line-height:1;text-shadow:0 0 20px ${glowCol}33">${remaining}"</div>
-          <span class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-400 mt-1">RESPIRO LENTO</span>
+          <span id="mr-ring-label" class="font-label text-[9px] uppercase tracking-[0.2em] mt-1" style="color:${remaining<=5&&remaining>0?'#ffb4ab':'#9ca3af'}">${remaining<=5&&remaining>0?'CAMBIO TRA '+remaining:'RESPIRO LENTO'}</span>
         </div>
       </div>
 
@@ -14681,8 +14701,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.20";
+var APP_VERSION = "v2.21";
 var APP_CHANGELOG = [
+  {v:"v2.21", data:"27/12/2026", items:[
+    "Daily Routine: negli ultimi 5 secondi prima di cambiare esercizio parte il conto alla rovescia visivo (anello e label «CAMBIO TRA 5») con segnale acustico bip-bip-bip",
+    "Catalogo Allenamenti ripristinato alla versione precedente (Hero «Allenati con i Video» + griglia 2×2 «Cosa alleni oggi?» + 3 tasti rapidi)",
+    "Aggiornata cache Service Worker (forge-v2-21)"
+  ]},
   {v:"v2.20", data:"27/12/2026", items:[
     "Pre-schede Allenamenti ridisegnate in stile Opzione 1 (Editorial Photo): grandi card fotografiche widescreen con badge durata/categoria e pillola «Oggi» sempre in cima",
     "Sessioni attive di respiro (Breath Routine & Wim Hof) allineate allo stile Opzione A (Zen Flow) con sfondo sfumato, bolla rituale tratteggiata, pillole arrotondate e dock glass",
