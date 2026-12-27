@@ -2405,28 +2405,50 @@ function ropeTodayCard(r,compact){
 }
 function tabRope(){
   var r=ropeLoad(), C=ROPE_C;
-  var rules='<div class="bg-surface-container p-4 mt-4" style="border:1px solid rgba(255,255,255,0.06)"><p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mb-2">Prima di saltare</p>'+
-    ['Corda giusta: in piedi al centro della corda, le maniglie arrivano alle ascelle.','Salti bassi, pochi centimetri, sugli avampiedi e con le ginocchia morbide.','Gomiti vicini ai fianchi: la corda la girano i polsi, non le spalle.','Superficie morbida (parquet, gomma, tappetino), mai cemento; scarpe da allenamento ammortizzate.','Polpacci e tendine d\'Achille sono il punto delicato: un dolore che resta il giorno dopo vuol dire fermarsi una settimana.']
-    .map(function(t){return '<p class="font-label text-[13px] text-gray-300 leading-snug flex gap-2 mb-1.5"><span style="color:'+C+'">•</span><span>'+t+'</span></p>';}).join('')+'</div>';
-  if(!r||!r.started) return '<div class="bg-surface-container p-4" style="border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+C+'">'+
-      '<p class="font-headline text-xl leading-tight">Sei settimane di corda nel weekend</p>'+
-      '<p class="font-label text-[13px] text-gray-300 leading-snug mt-2">Il sabato la seduta a intervalli, la domenica una breve seduta di tecnica con poco volume. Si parte da 20" di salto e 40" di pausa e si arriva a round da 2 minuti, con un test finale di resistenza. Le settimane 4 e 6 hanno la domenica libera per i polpacci. Si avanza seduta dopo seduta: se salti un weekend, riprendi da dove eri.</p>'+
-      '<button onclick="ropeBegin()" class="w-full mt-4 font-headline text-lg active:scale-95" style="min-height:52px;background:linear-gradient(135deg,'+C+','+C+'bb);color:#000">Inizia il programma</button></div>'+rules;
+  var rulesOpen=!secCollapsed('rope_rules',true);
+  var rules='<button onclick="toggleSec(\'rope_rules\',true)" class="w-full bento-card flex items-center justify-between px-4 py-3 mt-4 active:scale-[0.99]" style="border-radius:16px">'+
+      '<span class="font-label text-xs font-semibold text-gray-300">Consigli prima di saltare</span>'+
+      '<span class="material-symbols-outlined text-gray-400 text-lg" style="transform:'+(rulesOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+    '</button>'+
+    (rulesOpen?'<div class="bento-card p-4 mt-2" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+
+      ['Corda giusta: in piedi al centro della corda, le maniglie arrivano alle ascelle.','Salti bassi, pochi centimetri, sugli avampiedi e con le ginocchia morbide.','Gomiti vicini ai fianchi: la corda la girano i polsi, non le spalle.','Superficie morbida (parquet, gomma, tappetino), mai cemento; scarpe ammortizzate.','Polpacci e tendine d\'Achille sono il punto delicato: se resta dolore il giorno dopo fermati una settimana.']
+      .map(function(t){return '<p class="font-label text-[12px] text-gray-300 leading-snug flex gap-2 mb-1.5"><span style="color:'+C+'">•</span><span>'+t+'</span></p>';}).join('')+'</div>':'');
+  if(!r||!r.started) return '<div class="bento-card relative overflow-hidden p-5" style="border-radius:24px;background:#0d1118;border-color:'+C+'44">'+
+      '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2.5">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:'+C+'22;color:'+C+';border:1px solid '+C+'44;font-weight:700">⏱ 10–15 min</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🪢 Solo corda</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">📅 Weekend</span>'+
+        '</div>'+
+        '<h2 class="font-headline text-2xl leading-tight" style="font-weight:700;color:#f8fafc">Fiato e coordinazione</h2>'+
+        '<p class="font-label text-xs text-gray-300 leading-snug mt-1.5 mb-4">Un percorso guidato di 6 settimane nel weekend: il sabato alleni il fiato a intervalli, la domenica curi tecnica e fluidità.</p>'+
+        '<button onclick="ropeBegin()" class="w-full py-3.5 font-headline text-base flex justify-between items-center px-5 active:scale-95 transition-transform" style="border-radius:16px;background:linear-gradient(135deg,'+C+','+C+'cc);color:#05070b;font-weight:700"><span>Inizia Programma (6 sett.)</span><span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">play_arrow</span></button>'+
+      '</div></div>'+rules;
   var done=r.done||{};
+  var weeksOpen=!secCollapsed('rope_weeks',true);
   var weeks=ROPE_PLAN.map(function(x){
     function row(day,s){ var id=x.w+'-'+day, d=done[id];
-      if(!s) return '<div class="flex items-center gap-3 px-3 py-2"><span class="font-label text-[12px] text-gray-500 w-20">Domenica</span><span class="font-label text-[12px] text-gray-500">riposo</span></div>';
-      return '<button onclick="ropeRun(\''+id+'\')" class="w-full flex items-center gap-3 px-3 py-2 text-left active:bg-surface-container-high" style="min-height:48px">'+
-        '<span class="font-label text-[12px] w-20" style="color:'+(day==='sab'?C:'#9aa3b2')+'">'+(day==='sab'?'Sabato':'Domenica')+'</span>'+
-        '<span class="flex-1 font-label text-[13px] text-gray-300">'+ropeDesc(s)+(s.test?' + test':'')+'</span>'+
-        (d?'<span class="material-symbols-outlined" style="color:'+C+';font-variation-settings:\'FILL\' 1">check_circle</span>':'<span class="material-symbols-outlined text-gray-500">play_arrow</span>')+'</button>'; }
-    return '<div class="mb-2" style="border:1px solid rgba(255,255,255,0.06)"><p class="font-label text-[11px] uppercase tracking-widest text-gray-500 px-3 pt-2">Settimana '+x.w+'</p>'+row('sab',x.sab)+row('dom',x.dom)+'</div>';
+      if(!s) return '<div class="flex items-center gap-3 px-4 py-2.5" style="border-top:1px solid rgba(255,255,255,0.05)"><span class="font-label text-[12px] text-gray-500 w-20">Domenica</span><span class="font-label text-[12px] text-gray-500">riposo</span></div>';
+      return '<button onclick="ropeRun(\''+id+'\')" class="w-full flex items-center gap-3 px-4 py-2.5 text-left active:bg-white/5 transition-colors" style="min-height:48px;border-top:1px solid rgba(255,255,255,0.05)">'+
+        '<span class="font-label text-[12px] font-semibold w-20" style="color:'+(day==='sab'?C:'#9aa3b2')+'">'+(day==='sab'?'Sabato':'Domenica')+'</span>'+
+        '<span class="flex-1 font-label text-[13px] text-gray-200">'+ropeDesc(s)+(s.test?' + test':'')+'</span>'+
+        (d?'<span class="material-symbols-outlined" style="color:'+C+';font-variation-settings:\'FILL\' 1">check_circle</span>':'<span class="material-symbols-outlined text-gray-400">play_arrow</span>')+'</button>'; }
+    return '<div class="bento-card overflow-hidden mb-2.5" style="border-radius:18px;background:rgba(13,17,24,0.9)"><p class="font-label text-[10px] uppercase tracking-widest text-gray-400 font-semibold px-4 pt-3 pb-2">Settimana '+x.w+'</p>'+row('sab',x.sab)+row('dom',x.dom)+'</div>';
   }).join('');
   var tests=(r.tests||[]); var best=tests.length?Math.max.apply(null,tests.map(function(t){return t.sec;})):0;
-  return '<div class="bg-surface-container p-4" style="border:1px solid rgba(255,255,255,0.06);border-left:3px solid '+C+'">'+ropeTodayCard(r,false)+'</div>'+
-    (best?'<p class="font-label text-[13px] mt-3" style="color:'+C+'">Miglior test: '+ropeSec(best)+' di fila</p>':'')+
-    '<p class="font-label text-[11px] uppercase tracking-widest text-gray-500 mt-5 mb-2">Le 6 settimane · '+Object.keys(done).length+' sedute su '+ropeSlots().length+'</p>'+weeks+rules+
-    '<button onclick="ropeQuit()" class="w-full mt-5 font-label text-[13px] active:scale-95" style="min-height:44px;border:1px solid rgba(255,255,255,0.12);color:#9aa3b2">Chiudi il programma</button>';
+  return '<div class="bento-card relative overflow-hidden p-4" style="border-radius:22px;background:#0d1118;border-color:'+C+'44">'+
+      '<img src="'+COVER_IMGS.sport+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.35;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.92) 35%,rgba(10,13,19,0.68) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+ropeTodayCard(r,false)+'</div></div>'+
+    (best?'<p class="font-label text-[13px] font-semibold mt-3" style="color:'+C+'">Miglior test: '+ropeSec(best)+' di fila</p>':'')+
+    '<button onclick="toggleSec(\'rope_weeks\',true)" class="w-full bento-card flex items-center justify-between px-4 py-3 mt-4 active:scale-[0.99]" style="border-radius:16px">'+
+      '<span class="font-label text-xs font-semibold text-gray-300">Calendario 6 settimane · '+Object.keys(done).length+'/'+ropeSlots().length+' sedute</span>'+
+      '<span class="material-symbols-outlined text-gray-400 text-lg" style="transform:'+(weeksOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+    '</button>'+
+    (weeksOpen?'<div class="mt-2.5">'+weeks+'</div>':'')+rules+
+    '<button onclick="ropeQuit()" class="w-full mt-4 py-3 font-label text-[13px] active:scale-95 transition-transform" style="border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);color:#9aa3b2">Chiudi il programma</button>';
 }
 function ropeHomeCard(){
   var r=ropeLoad(), js=new Date().getDay(); if(!r||!r.started||(js!==6&&js!==0)) return '';
@@ -9640,39 +9662,49 @@ function renderTrain(){
   // ── TAB BELLPLEX ───────────────────────────────────────────────
   function tabBellplex(){
     var bpAll=EXTRA_WORKOUTS.filter(function(w){return w.id.startsWith("BP");});
-    return BP_LEVELS.map(function(lv){
-      var wks=bpAll.filter(function(w){return lv.ids.includes(w.id);});
-      var isOpen=state.plan.openAcc===lv.label;
-      return '<div class="mb-3">'+
-        '<button onclick="toggleAcc(\''+lv.label+'\')" class="w-full flex justify-between items-center p-3.5 bento-card active:scale-[0.99]" style="border-radius:16px">'+
-          '<div class="flex items-center gap-2"><span class="font-headline text-base" style="font-weight:700">'+lv.label+'</span>'+
-            '<span class="font-label text-[11px] text-gray-400">· '+wks.length+'</span></div>'+
-          '<span class="material-symbols-outlined text-gray-400 text-base" style="transform:'+(isOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
-        '</button>'+
-        (isOpen?'<div class="grid grid-cols-2 gap-2.5 mt-2.5">'+
-          wks.map(function(w){
-            var kbTxt = w.kb==='2'?'2 KB':w.kb==='2h'?'2 mani':'1 KB';
-            var kbCol = w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':'#50dad1';
-            var ytMatch = (w.yt||'').match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
-            var thumb = ytMatch ? 'https://i.ytimg.com/vi/'+ytMatch[1]+'/mqdefault.jpg' : COVER_IMGS.kb;
-            return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card overflow-hidden text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:168px;background:#0d1118">'+
-              '<div class="relative w-full overflow-hidden" style="height:84px;background:#05070b">'+
-                '<img src="'+thumb+'" alt="" loading="lazy" class="w-full h-full object-cover" style="opacity:0.85">'+
-                '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,0.15) 0%,rgba(13,17,24,0.95) 100%)"></div>'+
-                '<div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between gap-1">'+
-                  '<span class="font-headline text-xs px-2 py-0.5" style="border-radius:99px;background:rgba(13,17,24,0.78);color:'+lv.color+';font-weight:700;backdrop-filter:blur(6px)">#'+String(bpAll.indexOf(w)+1).padStart(2,'0')+'</span>'+
-                  '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:rgba(13,17,24,0.78);color:'+kbCol+';border:1px solid '+kbCol+'44;backdrop-filter:blur(6px)">'+kbTxt+'</span>'+
-                '</div>'+
-              '</div>'+
-              '<div class="p-3 pt-1.5 w-full">'+
-                '<p class="font-headline text-sm leading-tight truncate" style="font-weight:700">'+w.label+'</p>'+
-                '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+(w.desc||'')+'</p>'+
-                '<p class="font-label text-[10px] text-gray-500 mt-1.5">'+(w.totalMin||20)+'\' · '+((w.exercises||[]).length)+' es.</p></div>'+
-            '</button>';
-          }).join('')+
-        '</div>':'')+
-      '</div>';
-    }).join('');
+    var lvSel=state.bpLvFilter||'Entry';
+    var curLv=BP_LEVELS.filter(function(l){return l.label.indexOf(lvSel)>=0;})[0]||BP_LEVELS[0];
+    var wks=bpAll.filter(function(w){return curLv.ids.includes(w.id);});
+    var hero='<div class="bento-card relative overflow-hidden p-4 mb-3.5" style="border-radius:22px;background:#0d1118;border-color:rgba(255,180,171,0.34)">'+
+      '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,180,171,0.18);color:#ffb4ab;border:1px solid rgba(255,180,171,0.4);font-weight:700">⏱ ~20 min</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔔 1 o 2 KB</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🎥 Video guida</span>'+
+        '</div>'+
+        '<p class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">Sequenze senza posare il peso</p>'+
+        '<p class="font-label text-xs text-gray-300 mt-1">Scegli il tuo livello qui sotto e tocca una card per vedere gli esercizi e il video.</p>'+
+      '</div></div>';
+    var pills='<div class="flex gap-2 mb-4">'+BP_LEVELS.map(function(lv){
+      var key=lv.label.replace(/^[^A-Za-z]+/,'').trim();
+      var on=lv===curLv;
+      return '<button onclick="state.bpLvFilter=\''+key+'\';render()" class="flex-1 py-2 font-label text-xs active:scale-95 transition-all" style="border-radius:99px;font-weight:'+(on?700:500)+';border:1px solid '+(on?lv.color:'rgba(255,255,255,0.1)')+';background:'+(on?lv.color:'rgba(255,255,255,0.04)')+';color:'+(on?'#05070b':'#9aa3b2')+'">'+lv.label+'</button>';
+    }).join('')+'</div>';
+    var grid='<div class="grid grid-cols-2 gap-2.5">'+
+      wks.map(function(w){
+        var kbTxt = w.kb==='2'?'2 KB':w.kb==='2h'?'2 mani':'1 KB';
+        var kbCol = w.kb==='2'?'#ffb4ab':w.kb==='2h'?'#e9c176':'#50dad1';
+        var ytMatch = (w.yt||'').match(/(?:youtu\.be\/|v=)([A-Za-z0-9_-]{6,})/);
+        var thumb = ytMatch ? 'https://i.ytimg.com/vi/'+ytMatch[1]+'/mqdefault.jpg' : COVER_IMGS.kb;
+        return '<button onclick="openExtraDetail(\''+w.id+'\')" class="bento-card overflow-hidden text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:168px;background:#0d1118">'+
+          '<div class="relative w-full overflow-hidden" style="height:84px;background:#05070b">'+
+            '<img src="'+thumb+'" alt="" loading="lazy" class="w-full h-full object-cover" style="opacity:0.85">'+
+            '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,0.15) 0%,rgba(13,17,24,0.95) 100%)"></div>'+
+            '<div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between gap-1">'+
+              '<span class="font-headline text-xs px-2 py-0.5" style="border-radius:99px;background:rgba(13,17,24,0.78);color:'+curLv.color+';font-weight:700;backdrop-filter:blur(6px)">#'+String(bpAll.indexOf(w)+1).padStart(2,'0')+'</span>'+
+              '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:rgba(13,17,24,0.78);color:'+kbCol+';border:1px solid '+kbCol+'44;backdrop-filter:blur(6px)">'+kbTxt+'</span>'+
+            '</div>'+
+          '</div>'+
+          '<div class="p-3 pt-1.5 w-full">'+
+            '<p class="font-headline text-sm leading-tight truncate" style="font-weight:700;color:#f8fafc">'+w.label+'</p>'+
+            '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+(w.desc||'')+'</p>'+
+            '<p class="font-label text-[10px] text-gray-500 mt-1.5">'+(w.totalMin||20)+'\' · '+((w.exercises||[]).length)+' es.</p></div>'+
+        '</button>';
+      }).join('')+
+    '</div>';
+    return hero+pills+grid;
   }
 
   // ── TAB AXE ────────────────────────────────────────────────────
@@ -9681,50 +9713,54 @@ function renderTrain(){
     var lastAxe=axeHist.slice(-1)[0];
     var pr=state.axeProgress||{phase:"fase 1",currentSets:0};
     var phases=[
-      {id:"fase 1",label:"4 reps/set",maxSets:30},
-      {id:"fase 2",label:"6 reps/set",maxSets:30},
+      {id:"fase 1",label:"4 rip / serie",maxSets:30},
+      {id:"fase 2",label:"6 rip / serie",maxSets:30},
       {id:"fase 3",label:"+ peso KB", maxSets:30},
     ];
     var curPhase=phases.find(function(p){return p.id===pr.phase;})||phases[0];
     var pct=Math.min(100,Math.round((pr.currentSets||0)/curPhase.maxSets*100));
+    var tipsOpen=!secCollapsed('axe_tips',true);
     return (
-      // Principi compatti
-      '<div class="bg-surface-container ghost-border p-4 border-l-2 mb-3" style="border-color:#8b5cf6">'+
-        '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-3" style="color:#8b5cf6">PAVEL AGT — Principi</p>'+
-        '<div class="grid grid-cols-2 gap-2">'+
-          ['Talk Test — parla durante i set','Recupero generoso tra i set','HR mai sopra 85% del max','Set multipli (10–20) · 4–6 reps'].map(function(t){
-            return '<div class="flex items-start gap-2"><span class="w-1 h-1 rounded-full mt-1.5 flex-shrink-0" style="background:#8b5cf6"></span><p class="font-label text-[10px] text-gray-400 leading-snug">'+t+'</p></div>';
-          }).join('')+
+      '<div class="bento-card relative overflow-hidden p-5 mb-4" style="border-radius:24px;background:#0d1118;border-color:rgba(167,139,250,0.36)">'+
+        '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+        '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+        '<div class="relative z-10">'+
+          '<div class="flex flex-wrap gap-1.5 mb-2.5">'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(167,139,250,0.2);color:#c4b5fd;border:1px solid rgba(167,139,250,0.42);font-weight:700">⏱ 20–30 min</span>'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔔 1 Kettlebell</span>'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🫀 Fiato senza affanno</span>'+
+          '</div>'+
+          '<h2 class="font-headline text-2xl leading-tight" style="font-weight:700;color:#f8fafc">Resistenza senza bruciore</h2>'+
+          '<p class="font-label text-xs text-gray-300 mt-1.5 mb-4">Serie brevi ed esplosive con recuperi comodi: alleni il cuore e i muscoli senza andare in acido lattico.</p>'+
+          '<div class="p-3.5 mb-4" style="border-radius:16px;background:rgba(255,255,255,0.06);backdrop-filter:blur(8px)">'+
+            '<div class="flex justify-between items-center mb-1.5">'+
+              '<span class="font-label text-xs text-gray-300">Livello attuale: <strong style="color:#c4b5fd">'+curPhase.label+'</strong></span>'+
+              '<span class="font-label text-xs font-bold" style="color:#c4b5fd">'+(pr.currentSets||0)+' / '+curPhase.maxSets+' serie</span>'+
+            '</div>'+
+            '<div class="h-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1)">'+
+              '<div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,#a78bfa,#c4b5fd);border-radius:9999px;transition:width 0.4s"></div>'+
+            '</div>'+
+          '</div>'+
+          '<button onclick="state.tab=\'axe-setup\';render()" class="w-full py-3.5 font-headline text-base flex justify-between items-center px-5 active:scale-95 transition-transform" style="border-radius:16px;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(139,92,246,0.3)">'+
+            '<span>Configura e Inizia AXE</span><span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">play_arrow</span>'+
+          '</button>'+
         '</div>'+
       '</div>'+
-      // Progressione
-      '<div class="bg-surface-container ghost-border p-4 border-l-2 mb-3" style="border-color:#8b5cf6">'+
-        '<div class="flex justify-between items-start mb-3">'+
-          '<div>'+
-            '<p class="font-label text-[9px] uppercase tracking-widest mb-1" style="color:#8b5cf6">PROGRESSIONE</p>'+
-            '<p class="font-headline text-2xl">'+curPhase.label+'</p>'+
-          '</div>'+
-          '<div class="text-right">'+
-            '<p class="font-headline text-4xl" style="color:#8b5cf6">'+(pr.currentSets||0)+'</p>'+
-            '<p class="font-label text-[9px] text-gray-500">/ '+curPhase.maxSets+' set</p>'+
-          '</div>'+
-        '</div>'+
-        '<div class="h-1 rounded-full mb-4" style="background:rgba(255,255,255,0.06)">'+
-          '<div style="height:100%;width:'+pct+'%;background:#8b5cf6;border-radius:9999px;transition:width 0.4s"></div>'+
-        '</div>'+
-        '<button onclick="state.tab=\'axe-setup\';render()"'+
-          ' class="w-full py-4 font-headline text-xl tracking-widest flex justify-between items-center px-5 active:scale-95"'+
-          ' style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff">'+
-          'INIZIA SESSIONE AXE'+
-          '<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">bolt</span>'+
-        '</button>'+
-      '</div>'+
-      // Ultima sessione
-      (lastAxe?'<div class="bg-surface-container ghost-border p-4 border-l-2" style="border-color:#8b5cf644">'+
-        '<p class="font-label text-[9px] uppercase tracking-widest text-gray-500 mb-1">ULTIMA SESSIONE</p>'+
+      '<button onclick="toggleSec(\'axe_tips\',true)" class="w-full bento-card flex items-center justify-between px-4 py-3 mb-3 active:scale-[0.99]" style="border-radius:16px">'+
+        '<span class="font-label text-xs font-semibold text-gray-300">Come funziona in pratica</span>'+
+        '<span class="material-symbols-outlined text-gray-400 text-lg" style="transform:'+(tipsOpen?'rotate(180deg)':'none')+';transition:transform .2s">expand_more</span>'+
+      '</button>'+
+      (tipsOpen?'<div class="bento-card p-4 mb-3 space-y-2" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+
+        ['1. Fai 4–6 ripetizioni esplosive per serie (mai fino a stancarti).',
+         '2. Riposa finché riesci a parlare senza fiatone (Talk Test).',
+         '3. Ripeti per 10–20 serie mantenendo sempre la stessa velocità.'].map(function(t){
+          return '<p class="font-label text-xs text-gray-300 leading-relaxed">'+t+'</p>';
+        }).join('')+'</div>':'')+
+      (lastAxe?'<div class="bento-card p-4" style="border-radius:18px;background:rgba(13,17,24,0.9)">'+
+        '<p class="font-label text-[10px] uppercase tracking-wider text-gray-400 mb-1">Ultima sessione</p>'+
         '<div class="flex justify-between items-center">'+
-          '<p class="font-headline text-lg">'+(lastAxe.sets||'?')+' set × '+(lastAxe.reps||'?')+' reps</p>'+
-          '<p class="font-label text-[9px] text-gray-500">'+(lastAxe.date||'')+(lastAxe.feeling?' · '+lastAxe.feeling:'')+'</p>'+
+          '<p class="font-headline text-base" style="font-weight:700;color:#f3f6fc">'+(lastAxe.sets||'?')+' serie × '+(lastAxe.reps||'?')+' rip</p>'+
+          '<span class="font-label text-[11px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.06);color:#9aa3b2">'+(lastAxe.date||'')+(lastAxe.feeling?' · '+lastAxe.feeling:'')+'</span>'+
         '</div>'+
       '</div>':'')
     );
@@ -9736,52 +9772,61 @@ function renderTrain(){
     var sessions7=KDP_SESSIONS.filter(function(s){
       try{return (new Date()-new Date(s.date))<7*86400000;}catch(e){return false;}
     }).length;
+    var C='#a3e635';
     return (
-      // Struttura
-      '<div class="bg-surface-container ghost-border p-4 border-l-2 mb-3" style="border-color:#7A9A3A">'+
-        '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-3" style="color:#7A9A3A">FORGE DENSITY PROTOCOL</p>'+
-        '<div class="space-y-2 mb-4">'+
-          [{icon:"timer",txt:"EMOM 12 min — Swing / Clean+Press / Goblet Squat"},
-           {icon:"fitness_center",txt:"AMRAP 10 min — Swing / Push-Up / Row"},
-           {icon:"flag",txt:"Finisher — Farmer Carry o Hold bilaterale"}].map(function(r){
-            return '<div class="flex items-center gap-3">'+
-              '<span class="material-symbols-outlined text-sm flex-shrink-0" style="color:#7A9A3A;font-variation-settings:\'FILL\' 1">'+r.icon+'</span>'+
-              '<p class="font-label text-[10px] text-gray-400">'+r.txt+'</p>'+
-            '</div>';
-          }).join('')+
-        '</div>'+
-        // Finisher selector
-        '<div class="flex gap-2 mb-4">'+
-          '<button data-fin="carry" class="kdp-fin-sel flex-1 py-2 font-headline text-base tracking-widest"'+
-            ' style="border:1px solid rgba(122,154,58,.5);color:#7A9A3A;background:rgba(122,154,58,.1)"'+
-            ' onclick="kdpSelFin(\'carry\')">CARRY</button>'+
-          '<button data-fin="hold" class="kdp-fin-sel flex-1 py-2 font-headline text-base tracking-widest"'+
-            ' style="border:1px solid rgba(255,255,255,.1);color:#64748b;background:transparent"'+
-            ' onclick="kdpSelFin(\'hold\')">HOLD</button>'+
-        '</div>'+
-        '<button onclick="kdpStartWorkout()"'+
-          ' class="w-full py-4 font-headline text-xl tracking-widest flex justify-between items-center px-5 active:scale-95"'+
-          ' style="background:linear-gradient(135deg,#7A9A3A,#5E7A28);color:#0D0D0F">'+
-          'INIZIA KDP-26'+
-          '<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">bolt</span>'+
-        '</button>'+
-      '</div>'+
-      // Stats
-      '<div class="grid grid-cols-2 gap-2 mb-3">'+
-        '<div class="bg-surface-container ghost-border p-4 border-l-2" style="border-color:#7A9A3A88">'+
-          '<p class="font-label text-[9px] text-gray-500 mb-1">Sessioni (7gg)</p>'+
-          '<p class="font-headline text-4xl" style="color:#7A9A3A">'+sessions7+'</p>'+
-        '</div>'+
-        '<div class="bg-surface-container ghost-border p-4 border-l-2" style="border-color:#7A9A3A88">'+
-          '<p class="font-label text-[9px] text-gray-500 mb-1">Totale sessioni</p>'+
-          '<p class="font-headline text-4xl" style="color:#7A9A3A">'+KDP_SESSIONS.length+'</p>'+
+      '<div class="bento-card relative overflow-hidden p-5 mb-4" style="border-radius:24px;background:#0d1118;border-color:rgba(163,230,53,0.34)">'+
+        '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.44;pointer-events:none">'+
+        '<div style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+        '<div class="relative z-10">'+
+          '<div class="flex flex-wrap gap-1.5 mb-2.5">'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(163,230,53,0.18);color:'+C+';border:1px solid rgba(163,230,53,0.42);font-weight:700">⏱ ~25 min</span>'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔔 1 Kettlebell</span>'+
+            '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔥 Forza &amp; Fiato</span>'+
+          '</div>'+
+          '<h2 class="font-headline text-2xl leading-tight mb-1" style="font-weight:700;color:#f8fafc">Forza e densità in 3 passi</h2>'+
+          '<p class="font-label text-xs text-gray-300 mb-4">Alterni fasi guidate a tempo e un blocco a ritmo libero per costruire resistenza muscolare.</p>'+
+          '<div class="space-y-2 mb-4">'+
+            [{n:"1",t:"12 min guidati",d:"Ogni minuto parti con Swing, Clean+Press e Squat"},
+             {n:"2",t:"10 min a tuo ritmo",d:"Più giri possibili tra Swing, Piegamenti e Rematore"},
+             {n:"3",t:"Finale a scelta",d:"Camminata con peso oppure tenuta isometrica"}].map(function(r){
+              return '<div class="flex items-start gap-3 px-3 py-2.5" style="border-radius:14px;background:rgba(255,255,255,0.06);backdrop-filter:blur(6px)">'+
+                '<span class="w-6 h-6 rounded-lg flex items-center justify-center font-headline text-xs flex-shrink-0 mt-0.5" style="background:rgba(163,230,53,0.2);color:'+C+';font-weight:700">'+r.n+'</span>'+
+                '<div class="min-w-0"><p class="font-headline text-xs leading-tight" style="font-weight:700;color:#f8fafc">'+r.t+'</p><p class="font-label text-[11px] text-gray-300 mt-0.5">'+r.d+'</p></div>'+
+              '</div>';
+            }).join('')+
+          '</div>'+
+          '<p class="font-label text-[10px] uppercase tracking-wider text-gray-400 mb-2">Scegli il finale</p>'+
+          '<div class="flex gap-2 mb-4">'+
+            '<button data-fin="carry" class="kdp-fin-sel flex-1 py-2.5 px-2 font-label text-xs active:scale-95 transition-transform"'+
+              ' style="border-radius:14px;border:1px solid rgba(163,230,53,0.5);color:'+C+';background:rgba(163,230,53,0.14);font-weight:700"'+
+              ' onclick="kdpSelFin(\'carry\')">🚶 Camminata (Carry)</button>'+
+            '<button data-fin="hold" class="kdp-fin-sel flex-1 py-2.5 px-2 font-label text-xs active:scale-95 transition-transform"'+
+              ' style="border-radius:14px;border:1px solid rgba(255,255,255,0.14);color:#9aa3b2;background:rgba(255,255,255,0.04);font-weight:600"'+
+              ' onclick="kdpSelFin(\'hold\')">🧘 Tenuta (Hold)</button>'+
+          '</div>'+
+          '<button onclick="kdpStartWorkout()"'+
+            ' class="w-full py-3.5 font-headline text-base flex justify-between items-center px-5 active:scale-95 transition-transform"'+
+            ' style="border-radius:16px;background:linear-gradient(135deg,#c8f169,#84cc16);color:#05070b;font-weight:700;box-shadow:0 8px 24px rgba(163,230,53,0.28)">'+
+            '<span>Inizia Allenamento (~25 min)</span>'+
+            '<span class="material-symbols-outlined" style="font-variation-settings:\'FILL\' 1">play_arrow</span>'+
+          '</button>'+
         '</div>'+
       '</div>'+
-      (lastKdp?'<div class="bg-surface-container ghost-border p-4 border-l-2" style="border-color:#7A9A3A44">'+
-        '<p class="font-label text-[9px] text-gray-500 mb-1">ULTIMA SESSIONE</p>'+
+      '<div class="grid grid-cols-2 gap-3 mb-3">'+
+        '<div class="bento-card p-4" style="border-radius:20px;background:radial-gradient(circle at 80% 15%,rgba(163,230,53,0.14),rgba(13,17,24,0.95) 75%)">'+
+          '<p class="font-label text-[10px] uppercase tracking-wider text-gray-400 mb-1">Ultimi 7 giorni</p>'+
+          '<p class="font-headline text-3xl" style="color:'+C+';font-weight:700">'+sessions7+'</p>'+
+        '</div>'+
+        '<div class="bento-card p-4" style="border-radius:20px;background:radial-gradient(circle at 80% 15%,rgba(163,230,53,0.14),rgba(13,17,24,0.95) 75%)">'+
+          '<p class="font-label text-[10px] uppercase tracking-wider text-gray-400 mb-1">Totale fatte</p>'+
+          '<p class="font-headline text-3xl" style="color:'+C+';font-weight:700">'+KDP_SESSIONS.length+'</p>'+
+        '</div>'+
+      '</div>'+
+      (lastKdp?'<div class="bento-card p-4" style="border-radius:20px;background:rgba(13,17,24,0.9)">'+
+        '<p class="font-label text-[10px] uppercase tracking-wider text-gray-400 mb-1">Ultima sessione</p>'+
         '<div class="flex justify-between items-center">'+
-          '<p class="font-headline text-lg">AMRAP '+lastKdp.rnd+' rnd</p>'+
-          '<p class="font-label text-[9px] text-gray-500">'+lastKdp.dur+' min · '+lastKdp.fin+'</p>'+
+          '<p class="font-headline text-base" style="font-weight:700;color:#f3f6fc">'+lastKdp.rnd+' giri completati</p>'+
+          '<span class="font-label text-[11px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.06);color:#9aa3b2">'+lastKdp.dur+' min · '+lastKdp.fin+'</span>'+
         '</div>'+
       '</div>':'')
     );
@@ -10126,35 +10171,48 @@ function renderTrain(){
   }
 
   function tabFlow(){
-    var h='<div class="p-4 mb-3" style="background:rgba(80,218,209,0.04);border-left:2px solid #50dad1">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-1.5" style="color:#50dad1">COSA SONO I FLOW</p>'+
-      '<p class="font-label text-[11px] text-gray-400 leading-relaxed mb-2">Sequenze continue di movimenti con il kettlebell, senza mai posare l\'attrezzo. Si passa da un esercizio all\'altro in modo fluido, come una coreografia.</p>'+
-      '<p class="font-label text-[10px] leading-relaxed" style="color:#50dad1">⚡ Regola d\'oro: meglio lento e pulito che veloce e sporco.</p>'+
+    var moods=[
+      ['⚡ Energico','FL1','#ffb693'],
+      ['💪 Voglio forza','FL2','#e9c176'],
+      ['🔥 Voglio sudare','FL3','#ffb4ab'],
+      ['🌿 Recupero','FL4','#50dad1']
+    ];
+    var h='<div class="bento-card relative overflow-hidden p-4 mb-4" style="border-radius:22px;background:#0d1118;border-color:rgba(80,218,209,0.34)">'+
+      '<img src="'+COVER_IMGS.kb+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.42;pointer-events:none">'+
+      '<div style="position:absolute;inset:0;background:linear-gradient(120deg,rgba(10,13,19,0.95) 35%,rgba(10,13,19,0.62) 100%);pointer-events:none"></div>'+
+      '<div class="relative z-10">'+
+        '<div class="flex flex-wrap gap-1.5 mb-2">'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(80,218,209,0.18);color:#50dad1;border:1px solid rgba(80,218,209,0.4);font-weight:700">🌊 Movimenti fluidi</span>'+
+          '<span class="font-label text-[10px] px-2.5 py-0.5" style="border-radius:99px;background:rgba(255,255,255,0.08);color:#e2e8f0">🔔 1 Kettlebell</span>'+
+        '</div>'+
+        '<p class="font-headline text-xl leading-tight" style="font-weight:700;color:#f8fafc">Come ti senti oggi?</p>'+
+        '<p class="font-label text-xs text-gray-300 mt-1 mb-3">Scegli il tuo stato d\'animo per aprire subito il Flow adatto a te.</p>'+
+        '<div class="grid grid-cols-2 gap-2">'+
+          moods.map(function(m){
+            return '<button onclick="openFlowDetail(\''+m[1]+'\')" class="py-2 px-3 text-left flex items-center justify-between active:scale-95 transition-transform" style="border-radius:12px;background:rgba(13,17,24,0.78);border:1px solid '+m[2]+'44;backdrop-filter:blur(6px)">'+
+              '<span class="font-label text-xs font-semibold text-gray-200">'+m[0]+'</span>'+
+              '<span class="font-headline text-xs font-bold" style="color:'+m[2]+'">'+m[1]+' ›</span>'+
+            '</button>';
+          }).join('')+
+        '</div>'+
+      '</div>'+
     '</div>';
     h+='<div class="grid grid-cols-2 gap-2.5">';
     FLOWS.forEach(function(f){
       var totMin=Math.round((f.durataRound*f.roundsMin + f.rest*(f.roundsMin-1))/60);
-      h+='<button onclick="openFlowDetail(\''+f.id+'\')" class="bento-card p-3.5 text-left flex flex-col justify-between active:scale-[0.97]" style="min-height:142px;background:radial-gradient(circle at 85% 15%, '+f.color+'22, rgba(14,17,24,0.94) 70%)">'+
-        '<div class="flex items-center justify-between w-full mb-2">'+
-          '<span class="font-headline text-sm px-2 py-0.5" style="border-radius:99px;background:'+f.color+'22;color:'+f.color+';font-weight:700">'+f.id+'</span>'+
-          '<span class="font-label text-[10px] text-gray-400">~'+totMin+'\'</span>'+
+      h+='<button onclick="openFlowDetail(\''+f.id+'\')" class="bento-card overflow-hidden text-left flex flex-col justify-between active:scale-[0.97] transition-transform" style="min-height:170px;background:#0d1118">'+
+        '<div class="relative w-full overflow-hidden" style="height:76px;background:#05070b">'+
+          '<img src="'+COVER_IMGS.kb+'" alt="" loading="lazy" class="w-full h-full object-cover" style="opacity:0.75">'+
+          '<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,11,0.15) 0%,rgba(13,17,24,0.96) 100%)"></div>'+
+          '<div class="absolute top-2 left-2.5 right-2.5 flex items-center justify-between">'+
+            '<span class="font-headline text-xs px-2 py-0.5" style="border-radius:99px;background:rgba(13,17,24,0.8);color:'+f.color+';border:1px solid '+f.color+'44;font-weight:700;backdrop-filter:blur(6px)">'+f.id+'</span>'+
+            '<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:rgba(13,17,24,0.8);color:#cbd5e1;backdrop-filter:blur(6px)">~'+totMin+'\'</span>'+
+          '</div>'+
         '</div>'+
-        '<div class="w-full"><p class="font-headline text-sm leading-tight" style="font-weight:700">'+f.nome+'</p>'+
+        '<div class="p-3 pt-1.5 w-full"><p class="font-headline text-sm leading-tight" style="font-weight:700;color:#f8fafc">'+f.nome+'</p>'+
           '<p class="font-label text-[11px] text-gray-400 mt-1 leading-snug" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+f.sottotitolo+'</p>'+
-          '<p class="font-label text-[10px] mt-1.5" style="color:'+f.color+'">'+f.livello+'</p></div>'+
+          '<p class="font-label text-[10px] font-semibold mt-1.5" style="color:'+f.color+'">'+f.livello+'</p></div>'+
       '</button>';
-    });
-    h+='</div>';
-    h+='<div class="p-4 mt-4" style="background:rgba(255,255,255,0.02);border:1px solid rgba(90,65,54,0.25)">'+
-      '<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-3">QUALE FLOW SCEGLIERE</p>';
-    [['Energico, voglio variare','FL1','#ffb693'],
-     ['Voglio lavorare sulla forza','FL2','#e9c176'],
-     ['Voglio sudare e bruciare','FL3','#ffb4ab'],
-     ['Stanco, rigido, in recupero','FL4','#50dad1']].forEach(function(r){
-      h+='<div class="flex justify-between items-center py-2" style="border-bottom:1px solid rgba(255,255,255,0.05)">'+
-        '<p class="font-label text-[10px] text-gray-400">'+r[0]+'</p>'+
-        '<span class="font-headline text-base" style="color:'+r[2]+'">'+r[1]+'</span>'+
-      '</div>';
     });
     h+='</div>';
     return h;
@@ -14430,8 +14488,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.13";
+var APP_VERSION = "v2.14";
 var APP_CHANGELOG = [
+  {v:"v2.14", data:"27/12/2026", items:[
+    "Singole schede ridisegnate in chiave user-friendly ed Editorial Dark Glass (KDP-26 Densità in 3 passi semplici, Complex KB con pillole livello e thumbnail YouTube, Flow KB con selettore rapido «Come ti senti oggi?», AXE Aerobico con guida espandibile, Salto della Corda con calendario compattabile)",
+    "Aggiornata cache Service Worker (forge-v2-14)"
+  ]},
   {v:"v2.13", data:"26/12/2026", items:[
     "Daily & Respiro ridisegnati in stile Editorial Dark Glass (Opzione C): Hero fotografica «Prana Breath & Respiro», griglia 2 colonne «Le tue routine» con foto atmosferiche e filtri rapidi",
     "Accesso diretto 1-tap a Daily Routine e Prana Breath dalla schermata Oggi (card dedicate + prime pillole rapide)",
