@@ -2850,29 +2850,55 @@ function renderHome(){
     '<span class="w-2 h-2 rounded-full" style="background:'+P+'"></span>'+
   '</button>';
 
-  // ── Bento Row 1: Mix AI + Respiro (2-column Bento grid) ──
+  // ── 1° Priorità in alto: Inizia con Follow Along ──
+  var nFollowHome=(typeof LM_WORKOUTS!=='undefined'?LM_WORKOUTS:[]).filter(function(w){return (w.ytId||w.driveId)&&!forgeOff('vc-'+vcCoachId(w));}).length;
+  window.homeFollowByMin=function(mins){
+    var list=(typeof LM_WORKOUTS!=='undefined'?LM_WORKOUTS:[]).filter(function(w){return (w.ytId||w.driveId)&&!forgeOff('vc-'+vcCoachId(w))&&w.min;});
+    if(list.length){
+      list.sort(function(a,b){return Math.abs((a.min||20)-mins)-Math.abs((b.min||20)-mins);});
+      openLmDetail(list[0].id); return;
+    }
+    state.trainSubTab='lm'; switchTab('train'); window.scrollTo(0,0);
+  };
+  var followTopCard='<div class="bento-card relative overflow-hidden p-4 mb-3.5" style="border-radius:22px;background:#0d1118;border:1px solid rgba(200,241,105,0.45);box-shadow:0 12px 30px rgba(0,0,0,0.45)">'+
+    '<img src="'+COVER_IMGS.follow+'" alt="" class="absolute inset-0 w-full h-full object-cover" style="opacity:0.65;object-position:75% center;pointer-events:none">'+
+    '<div style="position:absolute;inset:0;background:linear-gradient(95deg,rgba(13,17,24,0.96) 30%,rgba(13,17,24,0.42) 100%);pointer-events:none"></div>'+
+    '<div class="relative z-10">'+
+      '<span class="font-label text-[10px] uppercase tracking-widest px-2.5 py-0.5 inline-block mb-1.5" style="border-radius:99px;background:rgba(56,189,248,0.16);color:#38bdf8;border:1px solid rgba(56,189,248,0.4)">FOLLOW ALONG · '+nFollowHome+' VIDEO</span>'+
+      '<h2 class="font-headline text-xl leading-tight text-white" style="font-weight:700">Inizia con Follow Along</h2>'+
+      '<p class="font-label text-[11px] text-gray-300 mt-0.5 mb-3">LeoMoves · Strength Side · Google Drive</p>'+
+      '<div class="flex items-center justify-between gap-2">'+
+        '<div class="flex items-center gap-1.5">'+
+          [10,15,20,30].map(function(m){return '<button onclick="homeFollowByMin('+m+')" class="w-8 h-8 rounded-full font-label text-[11px] flex items-center justify-center active:scale-90 transition-transform" style="background:rgba(13,17,24,0.78);border:1px solid rgba(255,255,255,0.2);color:#e2e8f0;font-weight:600;backdrop-filter:blur(6px)">'+m+'\'</button>';}).join('')+
+        '</div>'+
+        '<button onclick="state.trainSubTab=\'lm\';switchTab(\'train\');window.scrollTo(0,0)" class="px-3.5 py-2 font-label text-[12px] flex items-center gap-1 active:scale-95 transition-transform flex-shrink-0" style="border-radius:99px;background:#c8f169;color:#0A0E14;font-weight:700">Scegli video <span class="material-symbols-outlined" style="font-size:15px">play_arrow</span></button>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+
+  // ── Strumenti & Routine (Mix AI + Respiro + Daily Routine) ──
   var aiActive=!!(FORGE_AI_RESULT&&FORGE_AI_RESULT._smartMix);
   var aiPct=aiActive?(((SM_STATE.activeWeek||0)+1)/(SM_STATE.weeks||4)*100):25;
   var bentoTop='<div class="grid grid-cols-2 gap-3 mb-2.5">'+
-    '<button onclick="openSmartBuilder()" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:126px;background:radial-gradient(circle at 20% 15%, rgba(167,139,250,0.22), rgba(14,17,24,0.94) 68%)">'+
-      '<div class="flex items-center justify-between"><span class="material-symbols-outlined" style="font-size:28px;color:'+VIO+';'+FILL+'">auto_awesome</span>'+
+    '<button onclick="openSmartBuilder()" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:118px;background:radial-gradient(circle at 20% 15%, rgba(167,139,250,0.22), rgba(14,17,24,0.94) 68%)">'+
+      '<div class="flex items-center justify-between"><span class="material-symbols-outlined" style="font-size:26px;color:'+VIO+';'+FILL+'">auto_awesome</span>'+
         (aiActive?'<span class="font-label text-[10px] px-2 py-0.5" style="border-radius:99px;background:'+P+';color:#000;font-weight:700">ATTIVO</span>':'<span class="font-label text-[10px] text-gray-400">Configura</span>')+'</div>'+
       '<div>'+
-        '<p class="font-headline text-lg leading-tight" style="font-weight:700">Mix AI</p>'+
-        '<p class="font-label text-[12px] text-gray-400 mt-0.5">'+(aiActive?escapeHtml(FORGE_AI_RESULT.settimana||'Sett 1/4'):'Crea il piano')+'</p>'+
-        '<div class="h-1.5 mt-2.5 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1)"><div class="h-full rounded-full" style="width:'+aiPct+'%;background:'+VIO+'"></div></div>'+
+        '<p class="font-headline text-base leading-tight" style="font-weight:700">Mix AI</p>'+
+        '<p class="font-label text-[11px] text-gray-400 mt-0.5">'+(aiActive?escapeHtml(FORGE_AI_RESULT.settimana||'Sett 1/4'):'Crea il piano')+'</p>'+
+        '<div class="h-1.5 mt-2 rounded-full overflow-hidden" style="background:rgba(255,255,255,0.1)"><div class="h-full rounded-full" style="width:'+aiPct+'%;background:'+VIO+'"></div></div>'+
       '</div>'+
     '</button>'+
-    '<button onclick="openBreathPicker()" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:126px;background:radial-gradient(circle at 75% 20%, rgba(56,189,248,0.22), rgba(14,17,24,0.94) 70%)">'+
-      '<svg viewBox="0 0 120 32" class="w-full h-7" fill="none"><path d="M2 18 Q18 4 34 18 T66 18 T98 18 T118 14" stroke="'+CYAN+'" stroke-width="2.5" stroke-linecap="round"/></svg>'+
+    '<button onclick="openBreathPicker()" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:118px;background:radial-gradient(circle at 75% 20%, rgba(56,189,248,0.22), rgba(14,17,24,0.94) 70%)">'+
+      '<svg viewBox="0 0 120 32" class="w-full h-6" fill="none"><path d="M2 18 Q18 4 34 18 T66 18 T98 18 T118 14" stroke="'+CYAN+'" stroke-width="2.5" stroke-linecap="round"/></svg>'+
       '<div class="flex items-end justify-between gap-2">'+
-        '<div class="min-w-0"><p class="font-headline text-lg leading-tight" style="font-weight:700">Respiro</p>'+
+        '<div class="min-w-0"><p class="font-headline text-base leading-tight" style="font-weight:700">Respiro</p>'+
           '<p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">'+(breathDone?'✓ Fatto · Altre opzioni':'Prana, Wim Hof, Routine')+'</p></div>'+
         '<span class="material-symbols-outlined flex-shrink-0" style="font-size:20px;color:'+(breathDone?'#22c55e':CYAN)+';'+FILL+'">'+(breathDone?'check_circle':'air')+'</span>'+
       '</div>'+
     '</button>'+
   '</div>'+
-  '<button onclick="goMorning()" class="bento-card w-full px-4 py-3 mb-3.5 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition-transform" style="border-radius:18px;background:radial-gradient(circle at 90% 50%, rgba(167,139,250,0.18), rgba(14,17,24,0.94) 72%);border-color:rgba(167,139,250,0.28)">'+
+  '<button onclick="goMorning()" class="bento-card w-full px-4 py-3 mb-2.5 text-left flex items-center justify-between gap-3 active:scale-[0.98] transition-transform" style="border-radius:18px;background:radial-gradient(circle at 90% 50%, rgba(167,139,250,0.18), rgba(14,17,24,0.94) 72%);border-color:rgba(167,139,250,0.28)">'+
     '<div class="flex items-center gap-3 min-w-0">'+
       '<span class="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(167,139,250,0.16);color:'+VIO+'"><span class="material-symbols-outlined" style="font-size:19px;'+FILL+'">spa</span></span>'+
       '<div class="min-w-0"><p class="font-headline text-sm text-white leading-tight" style="font-weight:700">Daily Routine</p><p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">Mattino · Sera · Wim Hof · Mobilità</p></div>'+
@@ -2935,8 +2961,8 @@ function renderHome(){
     '</div>';
   }
 
-  // ── Bento Row 2: Mattino + Sera + Daily & Prana Breath ──
-  var bentoBottom='<div class="grid grid-cols-2 gap-3 mb-3">'+
+  // ── Bento Row 2: Mattino + Sera ──
+  var bentoBottom='<div class="grid grid-cols-2 gap-3 mb-4">'+
     '<button onclick="mrStart(60)" class="bento-card p-3.5 text-left active:scale-[0.98]" style="border-radius:20px">'+
       '<div class="flex items-center justify-between mb-1"><span class="inline-flex items-center gap-1.5 font-headline text-sm" style="font-weight:700"><span class="material-symbols-outlined" style="font-size:17px;color:#f5b971;'+FILL+'">wb_sunny</span>Mattino</span>'+
       (mrDone?'<span class="material-symbols-outlined" style="font-size:16px;color:#22c55e;'+FILL+'">check_circle</span>':'')+'</div>'+
@@ -2946,16 +2972,6 @@ function renderHome(){
       '<div class="flex items-center justify-between mb-1"><span class="inline-flex items-center gap-1.5 font-headline text-sm" style="font-weight:700"><span class="material-symbols-outlined" style="font-size:17px;color:'+VIO+';'+FILL+'">bedtime</span>Sera</span>'+
       (eveDone?'<span class="material-symbols-outlined" style="font-size:16px;color:#22c55e;'+FILL+'">check_circle</span>':'')+'</div>'+
       '<p class="font-label text-[11px] text-gray-400">'+(eveDone?'Completato oggi':'Mobilità & Stretch · 8\'')+'</p>'+
-    '</button>'+
-  '</div>'+
-  '<div class="grid grid-cols-2 gap-3 mb-4">'+
-    '<button onclick="goMorning()" class="bento-card p-3.5 text-left flex items-center justify-between gap-2 active:scale-[0.98]" style="border-radius:20px;background:radial-gradient(circle at 85% 20%,rgba(167,139,250,0.18),rgba(14,17,24,0.95) 75%);border-color:rgba(167,139,250,0.3)">'+
-      '<div class="min-w-0"><p class="font-headline text-sm leading-tight" style="font-weight:700;color:#f3f6fc">Daily Routine</p><p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">Respiro · Wim Hof</p></div>'+
-      '<span class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(167,139,250,0.16);color:'+VIO+'"><span class="material-symbols-outlined" style="font-size:18px;'+FILL+'">spa</span></span>'+
-    '</button>'+
-    '<button onclick="pranaOpen()" class="bento-card p-3.5 text-left flex items-center justify-between gap-2 active:scale-[0.98]" style="border-radius:20px;background:radial-gradient(circle at 85% 20%,rgba(125,211,252,0.18),rgba(14,17,24,0.95) 75%);border-color:rgba(125,211,252,0.3)">'+
-      '<div class="min-w-0"><p class="font-headline text-sm leading-tight" style="font-weight:700;color:#f3f6fc">Prana Breath</p><p class="font-label text-[11px] text-gray-400 mt-0.5 truncate">'+(pranaToday?'✓ Fatto oggi':'Apri app respiro')+'</p></div>'+
-      '<span class="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0" style="background:rgba(125,211,252,0.16);color:#7dd3fc"><span class="material-symbols-outlined" style="font-size:18px;'+FILL+'">air</span></span>'+
     '</button>'+
   '</div>';
 
@@ -2996,8 +3012,9 @@ function renderHome(){
         '</div>'+
         ringWidget+
       '</div>'+
-      bentoTop+
+      followTopCard+
       heroCard+
+      bentoTop+
       bentoBottom+
       weekStrip+
       awHomeStrip()+
@@ -14701,8 +14718,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.21";
+var APP_VERSION = "v2.22";
 var APP_CHANGELOG = [
+  {v:"v2.22", data:"27/12/2026", items:[
+    "Home riorganizzata per importanza: in cima la card «Inizia con Follow Along» (10', 15', 20', 30' + Scegli video), subito sotto l'Allenamento di oggi, poi Mix AI / Respiro / Daily Routine / Mattino & Sera senza duplicati e in fondo la settimana",
+    "Aggiornata cache Service Worker (forge-v2-22)"
+  ]},
   {v:"v2.21", data:"27/12/2026", items:[
     "Daily Routine: negli ultimi 5 secondi prima di cambiare esercizio parte il conto alla rovescia visivo (anello e label «CAMBIO TRA 5») con segnale acustico bip-bip-bip",
     "Catalogo Allenamenti ripristinato alla versione precedente (Hero «Allenati con i Video» + griglia 2×2 «Cosa alleni oggi?» + 3 tasti rapidi)",
