@@ -106,11 +106,17 @@ public class MainActivity extends Activity {
     private class WidgetBridge {
         @JavascriptInterface
         public void update(final String title, final String week, final String streak) {
+            update(title, week, streak, "kb");
+        }
+
+        @JavascriptInterface
+        public void update(final String title, final String week, final String streak, final String bgType) {
             SharedPreferences prefs = getSharedPreferences("forge_widget", MODE_PRIVATE);
             prefs.edit()
                 .putString("title", title != null ? title : "Pronto")
                 .putString("week", week != null ? week : "0/4 gg")
                 .putString("streak", streak != null ? streak : "0")
+                .putString("bgType", bgType != null ? bgType : "kb")
                 .apply();
             runOnUiThread(new Runnable() {
                 @Override

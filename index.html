@@ -3012,7 +3012,13 @@ function renderHome(){
     if(window.ForgeAndroidWidget && typeof window.ForgeAndroidWidget.update==='function'){
       var wTitle = trained ? ('✓ '+trained.label) : (isRest ? 'Giorno di recupero' : (sug&&sug.title ? sug.title : 'Pronto'));
       var wWeek = (wk.n||0)+'/'+(wk.planned||4)+' gg · '+(wk.mins||0)+'\'';
-      window.ForgeAndroidWidget.update(String(wTitle), String(wWeek), String(streak||0));
+      var wBg = 'kb';
+      if(sug&&sug.videoId) wBg='follow';
+      else if(/yoga|mobilit|respiro|daily/i.test(wTitle)) wBg='yoga';
+      else if(/push|body|corda|salto/i.test(wTitle)) wBg='bw';
+      else if(/wing|foil|sport/i.test(wTitle)) wBg='sport';
+      else if(/follow|leo|drive/i.test(wTitle)) wBg='follow';
+      window.ForgeAndroidWidget.update(String(wTitle), String(wWeek), String(streak||0), wBg);
     }
   }catch(e){}
 
@@ -14737,8 +14743,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.24";
+var APP_VERSION = "v2.25";
 var APP_CHANGELOG = [
+  {v:"v2.25", data:"29/12/2026", items:[
+    "Widget Android Home Screen aggiornato con sfondo fotografico dinamico in stile Editorial Dark Glass (cambia automaticamente in base all'allenamento di oggi: Kettlebell, Follow Along, Bodyweight, Yoga o Wing Foil)",
+    "Aggiornato FORGE-v2.apk e cache Service Worker (forge-v2-25)"
+  ]},
   {v:"v2.24", data:"29/12/2026", items:[
     "Nuovo pacchetto APK Android nativo (FORGE-v2.apk) con Widget Home Screen 4×2 live (stato settimanale + allenamento di oggi + tasti rapidi Follow, Respiro, Daily, Oggi)",
     "Deep link ?go=follow|respiro|daily|oggi|mix e PWA App Shortcuts in manifest.json",

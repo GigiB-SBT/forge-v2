@@ -36,12 +36,22 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         return PendingIntent.getActivity(context, reqCode, intent, flags);
     }
 
+    private static int coverForType(String bgType) {
+        if ("follow".equals(bgType)) return R.drawable.widget_cover_follow;
+        if ("bw".equals(bgType)) return R.drawable.widget_cover_bw;
+        if ("yoga".equals(bgType)) return R.drawable.widget_cover_yoga;
+        if ("sport".equals(bgType)) return R.drawable.widget_cover_sport;
+        return R.drawable.widget_cover_kb;
+    }
+
     private static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
         SharedPreferences prefs = context.getSharedPreferences("forge_widget", Context.MODE_PRIVATE);
         String title = prefs.getString("title", "Pronto per allenarti");
         String week = prefs.getString("week", "0/4 gg · 0'");
+        String bgType = prefs.getString("bgType", "kb");
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.forge_widget);
+        views.setImageViewResource(R.id.widget_bg_img, coverForType(bgType));
         views.setTextViewText(R.id.widget_title, title);
         views.setTextViewText(R.id.widget_week, week);
 
