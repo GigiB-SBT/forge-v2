@@ -1458,6 +1458,11 @@ function macroToday(){
 
 // ── Azioni ─────────────────────────────────────────────────────────────
 function macroCreate(){
+  if(typeof FORGE_AI_RESULT!=='undefined'&&FORGE_AI_RESULT){
+    if(!confirm('Hai un Piano Mix AI attivo. Vuoi disattivarlo per creare il Macrociclo?')) return;
+    FORGE_AI_RESULT=null;
+    try{ localStorage.removeItem('forge-ai-result'); }catch(e){}
+  }
   var goal=state.mcDraftGoal||(FORGE_PROFILE.objectives||[])[0]||'fiato';
   var sec=(FORGE_PROFILE.objectives||[]).filter(function(o){return o!==goal;})[0]||null;
   macroSave({goal:goal,secondary:sec,weeks:12,start:mcIso(mcMonday()),created:mcIso(new Date()),plans:{},swaps:{},aiWeeks:{}});
@@ -2877,7 +2882,7 @@ function renderHome(){
   '</div>';
 
   // ── Strumenti & Routine (Mix AI + Respiro + Daily Routine) ──
-  var aiActive=!!(FORGE_AI_RESULT&&FORGE_AI_RESULT._smartMix);
+  var aiActive=!!(FORGE_AI_RESULT&&FORGE_AI_RESULT._smartMix)&&!(mt&&mt.active);
   var aiPct=aiActive?(((SM_STATE.activeWeek||0)+1)/(SM_STATE.weeks||4)*100):25;
   var bentoTop='<div class="grid grid-cols-2 gap-3 mb-2.5">'+
     '<button onclick="openSmartBuilder()" class="bento-card p-4 text-left flex flex-col justify-between active:scale-[0.98] transition-transform" style="min-height:118px;background:radial-gradient(circle at 20% 15%, rgba(167,139,250,0.22), rgba(14,17,24,0.94) 68%)">'+
@@ -14356,6 +14361,12 @@ function smPickerModalHTML(){
 }
 
 function smActivatePlan(silent){
+  var mcNow=(typeof macroToday==='function')?macroToday():null;
+  if(mcNow&&mcNow.active){
+    if(silent) return;
+    if(!confirm('Hai un Macrociclo attivo. Vuoi chiuderlo per attivare il Piano Mix AI?')) return;
+    try{ localStorage.removeItem('kb-macro'); }catch(e){}
+  }
   if(!SM_STATE.planWeeks || !SM_STATE.planWeeks.length) smGenerateLocal(true);
   var wIdx = Math.min(SM_STATE.activeWeek||0, SM_STATE.planWeeks.length-1);
   var wk = SM_STATE.planWeeks[wIdx];
@@ -14718,8 +14729,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.22";
+var APP_VERSION = "v2.23";
 var APP_CHANGELOG = [
+  {v:"v2.23", data:"29/12/2026", items:[
+    "Risolto conflitto tra Macrociclo e Piano Mix AI (Opzione 2: 1 solo piano attivo alla volta con conferma di sostituzione automatica)",
+    "Aggiornamento automatico ad ogni apertura della PWA (controllo SW su load/visibilitychange, updateViaCache: none, fetch no-store su HTML e ricaricamento automatico)",
+    "Aggiornata cache Service Worker (forge-v2-23)"
+  ]},
   {v:"v2.22", data:"27/12/2026", items:[
     "Home riorganizzata per importanza: in cima la card «Inizia con Follow Along» (10', 15', 20', 30' + Scegli video), subito sotto l'Allenamento di oggi, poi Mix AI / Respiro / Daily Routine / Mattino & Sera senza duplicati e in fondo la settimana",
     "Aggiornata cache Service Worker (forge-v2-22)"
@@ -16008,8 +16024,23 @@ try{ walkRestore(); }catch(e){}
 // ── PWA: Service Worker + Manifest (reali, offline compatibile) ───────────────
 (function(){
   if('serviceWorker' in navigator){
+    var _hadCtrl = !!navigator.serviceWorker.controller;
+    var _reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(!_hadCtrl || _reloading) return;
+      if(typeof state!=='undefined' && /^(workout|morning-go|breath-go|wimhof)$/.test(state.tab||'')) return;
+      _reloading = true;
+      window.location.reload();
+    });
     window.addEventListener('load',function(){
-      navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(function(){});
+      navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(function(reg){
+        try{ reg.update(); }catch(e){}
+        document.addEventListener('visibilitychange',function(){
+          if(document.visibilityState==='visible'){
+            try{ reg.update(); }catch(e){}
+          }
+        });
+      }).catch(function(){});
     });
   }
 

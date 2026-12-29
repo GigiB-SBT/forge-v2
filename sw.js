@@ -1,4 +1,4 @@
-const CACHE = 'forge-v2-22';
+const CACHE = 'forge-v2-23';
 const CORE = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (e) => {
   const isNav = req.mode === 'navigate' || u.endsWith('.html') || u.endsWith('/');
   if (isNav) {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((r) => {
           if (r && r.status === 200) {
             const cl = r.clone();
