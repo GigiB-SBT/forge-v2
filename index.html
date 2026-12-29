@@ -3008,6 +3008,14 @@ function renderHome(){
       '<span class="font-label text-[12px] text-gray-200 whitespace-nowrap">'+s[1]+'</span></button>';
   }).join('')+'</div>';
 
+  try{
+    if(window.ForgeAndroidWidget && typeof window.ForgeAndroidWidget.update==='function'){
+      var wTitle = trained ? ('✓ '+trained.label) : (isRest ? 'Giorno di recupero' : (sug&&sug.title ? sug.title : 'Pronto'));
+      var wWeek = (wk.n||0)+'/'+(wk.planned||4)+' gg · '+(wk.mins||0)+'\'';
+      window.ForgeAndroidWidget.update(String(wTitle), String(wWeek), String(streak||0));
+    }
+  }catch(e){}
+
   return '<div class="screen bg-background page-pad">'+
     '<main class="px-4 pt-3 pb-4">'+
       '<div class="flex items-center justify-between gap-2 mb-4">'+
@@ -14729,8 +14737,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.23";
+var APP_VERSION = "v2.24";
 var APP_CHANGELOG = [
+  {v:"v2.24", data:"29/12/2026", items:[
+    "Nuovo pacchetto APK Android nativo (FORGE-v2.apk) con Widget Home Screen 4×2 live (stato settimanale + allenamento di oggi + tasti rapidi Follow, Respiro, Daily, Oggi)",
+    "Deep link ?go=follow|respiro|daily|oggi|mix e PWA App Shortcuts in manifest.json",
+    "Aggiornata cache Service Worker (forge-v2-24)"
+  ]},
   {v:"v2.23", data:"29/12/2026", items:[
     "Risolto conflitto tra Macrociclo e Piano Mix AI (Opzione 2: 1 solo piano attivo alla volta con conferma di sostituzione automatica)",
     "Aggiornamento automatico ad ogni apertura della PWA (controllo SW su load/visibilitychange, updateViaCache: none, fetch no-store su HTML e ricaricamento automatico)",
@@ -16020,6 +16033,23 @@ function deactivateProgram(){
 
 render();
 try{ walkRestore(); }catch(e){}
+function forgeHandleDeepLink(target){
+  var g = target;
+  if(!g){
+    try{ g = new URLSearchParams(window.location.search).get('go'); }catch(e){}
+    if(!g && window.location.hash && window.location.hash.indexOf('go=')>=0){
+      g = window.location.hash.replace(/^#.*go=/,'').split('&')[0];
+    }
+  }
+  if(!g) return;
+  try{ history.replaceState(null,'',window.location.pathname); }catch(e){}
+  if(g==='follow'){ state.trainSubTab='lm'; switchTab('train'); window.scrollTo(0,0); }
+  else if(g==='respiro'){ switchTab('home'); setTimeout(function(){ if(typeof openBreathPicker==='function') openBreathPicker(); },80); }
+  else if(g==='daily'){ if(typeof goMorning==='function') goMorning(); }
+  else if(g==='mix'){ switchTab('home'); setTimeout(function(){ if(typeof openSmartBuilder==='function') openSmartBuilder(); },80); }
+  else if(g==='oggi'){ switchTab('home'); }
+}
+try{ forgeHandleDeepLink(); }catch(e){}
 
 // ── PWA: Service Worker + Manifest (reali, offline compatibile) ───────────────
 (function(){

@@ -27,5 +27,11 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    { "name": "Follow Along", "short_name": "Follow", "url": "./?go=follow" },
+    { "name": "Respiro & Prana", "short_name": "Respiro", "url": "./?go=respiro" },
+    { "name": "Daily Routine", "short_name": "Daily", "url": "./?go=daily" },
+    { "name": "Oggi", "short_name": "Oggi", "url": "./?go=oggi" }
   ]
 }

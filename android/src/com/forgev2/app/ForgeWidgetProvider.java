@@ -1,0 +1,56 @@
+package com.forgev2.app;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.widget.RemoteViews;
+
+public class ForgeWidgetProvider extends AppWidgetProvider {
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
+        for (int appWidgetId : appWidgetIds) {
+            updateWidget(context, appWidgetManager, appWidgetId);
+        }
+    }
+
+    public static void updateAll(Context context) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(context);
+        ComponentName cn = new ComponentName(context, ForgeWidgetProvider.class);
+        int[] ids = mgr.getAppWidgetIds(cn);
+        for (int id : ids) {
+            updateWidget(context, mgr, id);
+        }
+    }
+
+    private static PendingIntent makeLaunchIntent(Context context, String goTarget, int reqCode) {
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.setAction("com.forgev2.app.OPEN_" + goTarget.toUpperCase());
+        intent.putExtra("go", goTarget);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        return PendingIntent.getActivity(context, reqCode, intent, flags);
+    }
+
+    private static void updateWidget(Context context, AppWidgetManager mgr, int widgetId) {
+        SharedPreferences prefs = context.getSharedPreferences("forge_widget", Context.MODE_PRIVATE);
+        String title = prefs.getString("title", "Pronto per allenarti");
+        String week = prefs.getString("week", "0/4 gg · 0'");
+
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.forge_widget);
+        views.setTextViewText(R.id.widget_title, title);
+        views.setTextViewText(R.id.widget_week, week);
+
+        views.setOnClickPendingIntent(R.id.widget_root, makeLaunchIntent(context, "oggi", 10));
+        views.setOnClickPendingIntent(R.id.btn_follow, makeLaunchIntent(context, "follow", 11));
+        views.setOnClickPendingIntent(R.id.btn_respiro, makeLaunchIntent(context, "respiro", 12));
+        views.setOnClickPendingIntent(R.id.btn_daily, makeLaunchIntent(context, "daily", 13));
+        views.setOnClickPendingIntent(R.id.btn_oggi, makeLaunchIntent(context, "oggi", 14));
+
+        mgr.updateAppWidget(widgetId, views);
+    }
+}
