@@ -57,9 +57,13 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
 
         views.setOnClickPendingIntent(R.id.widget_root, makeLaunchIntent(context, "oggi", 10));
         views.setOnClickPendingIntent(R.id.btn_follow, makeLaunchIntent(context, "follow", 11));
-        views.setOnClickPendingIntent(R.id.btn_respiro, makeLaunchIntent(context, "respiro", 12));
-        views.setOnClickPendingIntent(R.id.btn_daily, makeLaunchIntent(context, "daily", 13));
-        views.setOnClickPendingIntent(R.id.btn_oggi, makeLaunchIntent(context, "oggi", 14));
+        views.setOnClickPendingIntent(R.id.btn_walk, makeLaunchIntent(context, "walk", 12));
+        views.setOnClickPendingIntent(R.id.btn_mattino, makeLaunchIntent(context, "mattino", 13));
+        views.setOnClickPendingIntent(R.id.btn_sera, makeLaunchIntent(context, "sera", 14));
+        views.setOnClickPendingIntent(R.id.btn_respiro, makeLaunchIntent(context, "respiro", 15));
+        views.setOnClickPendingIntent(R.id.btn_daily, makeLaunchIntent(context, "daily", 16));
+        views.setOnClickPendingIntent(R.id.btn_train, makeLaunchIntent(context, "train", 17));
+        views.setOnClickPendingIntent(R.id.btn_oggi, makeLaunchIntent(context, "oggi", 18));
 
         mgr.updateAppWidget(widgetId, views);
     }

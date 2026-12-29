@@ -15,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="14dp">
+        android:padding="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -53,16 +53,18 @@
             android:ellipsize="end"
             android:text="Pronto per allenarti"
             android:textColor="#F8FAFC"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:shadowColor="#CC000000"
             android:shadowDx="0"
             android:shadowDy="2"
             android:shadowRadius="4" />
 
+        <!-- Row 1: Follow, Cammina, Mattino, Sera -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp"
+            android:layout_height="36dp"
+            android:layout_marginBottom="5dp"
             android:orientation="horizontal">
 
             <TextView
@@ -77,6 +79,51 @@
                 android:textColor="#C8F169"
                 android:textSize="11sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_walk"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/widget_btn"
+                android:gravity="center"
+                android:text="Cammina"
+                android:textColor="#81C784"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_mattino"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/widget_btn"
+                android:gravity="center"
+                android:text="Mattino"
+                android:textColor="#F5B971"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_sera"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@drawable/widget_btn"
+                android:gravity="center"
+                android:text="Sera"
+                android:textColor="#A78BFA"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Row 2: Respiro, Daily, Allenati, Oggi -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/btn_respiro"
@@ -100,7 +147,20 @@
                 android:background="@drawable/widget_btn"
                 android:gravity="center"
                 android:text="Daily"
-                android:textColor="#A78BFA"
+                android:textColor="#C4B5FD"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btn_train"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:background="@drawable/widget_btn"
+                android:gravity="center"
+                android:text="Allenati"
+                android:textColor="#FFB693"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 

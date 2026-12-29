@@ -14743,8 +14743,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.25";
+var APP_VERSION = "v2.26";
 var APP_CHANGELOG = [
+  {v:"v2.26", data:"29/12/2026", items:[
+    "Widget Android ampliato a 8 tasti rapidi su 2 righe: ▶ Follow, Cammina, Mattino, Sera, Respiro, Daily, Allenati e Oggi",
+    "Aggiunti deep link diretti ?go=walk, ?go=mattino, ?go=sera e ?go=train",
+    "Aggiornato FORGE-v2.apk e cache Service Worker (forge-v2-26)"
+  ]},
   {v:"v2.25", data:"29/12/2026", items:[
     "Widget Android Home Screen aggiornato con sfondo fotografico dinamico in stile Editorial Dark Glass (cambia automaticamente in base all'allenamento di oggi: Kettlebell, Follow Along, Bodyweight, Yoga o Wing Foil)",
     "Aggiornato FORGE-v2.apk e cache Service Worker (forge-v2-25)"
@@ -16054,8 +16059,12 @@ function forgeHandleDeepLink(target){
   if(!g) return;
   try{ history.replaceState(null,'',window.location.pathname); }catch(e){}
   if(g==='follow'){ state.trainSubTab='lm'; switchTab('train'); window.scrollTo(0,0); }
+  else if(g==='walk'){ switchTab('home'); setTimeout(function(){ if(typeof walkStart==='function') walkStart(30); },80); }
+  else if(g==='mattino'){ switchTab('home'); setTimeout(function(){ if(typeof mrStart==='function') mrStart(60); },80); }
+  else if(g==='sera'){ switchTab('home'); setTimeout(function(){ if(typeof mrStart==='function') mrStart(60,'evening'); },80); }
   else if(g==='respiro'){ switchTab('home'); setTimeout(function(){ if(typeof openBreathPicker==='function') openBreathPicker(); },80); }
   else if(g==='daily'){ if(typeof goMorning==='function') goMorning(); }
+  else if(g==='train'){ state.trainSubTab=null; switchTab('train'); window.scrollTo(0,0); }
   else if(g==='mix'){ switchTab('home'); setTimeout(function(){ if(typeof openSmartBuilder==='function') openSmartBuilder(); },80); }
   else if(g==='oggi'){ switchTab('home'); }
 }
