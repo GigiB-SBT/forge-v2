@@ -49,11 +49,18 @@ public class ForgeWidgetProvider extends AppWidgetProvider {
         String title = prefs.getString("title", "Pronto per allenarti");
         String week = prefs.getString("week", "0/4 gg · 0'");
         String bgType = prefs.getString("bgType", "kb");
+        int progress = prefs.getInt("progress", -1);
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.forge_widget);
         views.setImageViewResource(R.id.widget_bg_img, coverForType(bgType));
         views.setTextViewText(R.id.widget_title, title);
         views.setTextViewText(R.id.widget_week, week);
+        if (progress >= 0) {
+            views.setViewVisibility(R.id.widget_progress, android.view.View.VISIBLE);
+            views.setProgressBar(R.id.widget_progress, 100, Math.min(100, progress), false);
+        } else {
+            views.setViewVisibility(R.id.widget_progress, android.view.View.GONE);
+        }
 
         views.setOnClickPendingIntent(R.id.widget_root, makeLaunchIntent(context, "oggi", 10));
         views.setOnClickPendingIntent(R.id.btn_follow, makeLaunchIntent(context, "follow", 11));

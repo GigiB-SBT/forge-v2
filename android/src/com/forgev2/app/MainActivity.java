@@ -1,9 +1,14 @@
 package com.forgev2.app;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -32,6 +37,12 @@ public class MainActivity extends Activity {
         Window w = getWindow();
         w.setStatusBarColor(Color.parseColor("#07090F"));
         w.setNavigationBarColor(Color.parseColor("#07090F"));
+
+        if (Build.VERSION.SDK_INT >= 33) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1001);
+            }
+        }
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#07090F"));
@@ -103,6 +114,17 @@ public class MainActivity extends Activity {
         }
     }
 
+    private PendingIntent makeWalkAlarmIntent(int targetMin) {
+        Intent i = new Intent(this, ForgeWalkAlarmReceiver.class);
+        i.putExtra("targetMin", targetMin);
+        return PendingIntent.getBroadcast(
+            this,
+            901,
+            i,
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+    }
+
     private class WidgetBridge {
         @JavascriptInterface
         public void update(final String title, final String week, final String streak) {
@@ -111,12 +133,46 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void update(final String title, final String week, final String streak, final String bgType) {
+            saveAndRefresh(title, week, streak, bgType, -1);
+        }
+
+        @JavascriptInterface
+        public void updateLive(final String title, final String status, final int progress, final String bgType) {
+            saveAndRefresh(title, status, "0", bgType, Math.max(0, Math.min(100, progress)));
+        }
+
+        @JavascriptInterface
+        public void scheduleWalkAlert(final int targetMin, final long triggerAtMs) {
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                PendingIntent pi = makeWalkAlarmIntent(targetMin);
+                am.cancel(pi);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void cancelWalkAlert() {
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                am.cancel(makeWalkAlarmIntent(30));
+            } catch (Exception ignored) {}
+        }
+
+        private void saveAndRefresh(String title, String week, String streak, String bgType, int progress) {
             SharedPreferences prefs = getSharedPreferences("forge_widget", MODE_PRIVATE);
             prefs.edit()
                 .putString("title", title != null ? title : "Pronto")
                 .putString("week", week != null ? week : "0/4 gg")
                 .putString("streak", streak != null ? streak : "0")
                 .putString("bgType", bgType != null ? bgType : "kb")
+                .putInt("progress", progress)
                 .apply();
             runOnUiThread(new Runnable() {
                 @Override

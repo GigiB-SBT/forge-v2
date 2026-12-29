@@ -60,6 +60,17 @@
             android:shadowDy="2"
             android:shadowRadius="4" />
 
+        <ProgressBar
+            android:id="@+id/widget_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="4dp"
+            android:layout_marginBottom="7dp"
+            android:max="100"
+            android:progress="0"
+            android:progressDrawable="@drawable/widget_progress"
+            android:visibility="gone" />
+
         <!-- Row 1: Follow, Cammina, Mattino, Sera -->
         <LinearLayout
             android:layout_width="match_parent"

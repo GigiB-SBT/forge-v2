@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.forgev2.app"
-    android:versionCode="26"
-    android:versionName="2.26">
+    android:versionCode="27"
+    android:versionName="2.27">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -39,5 +41,9 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/forge_widget_info" />
         </receiver>
+
+        <receiver
+            android:name=".ForgeWalkAlarmReceiver"
+            android:exported="false" />
     </application>
 </manifest>

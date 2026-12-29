@@ -1599,28 +1599,64 @@ function walkLoop(){
   if(WALK.tid) clearInterval(WALK.tid);
   WALK.tid=setInterval(walkTick,1000); walkTick();
 }
+function walkSyncWidget(e,force){
+  try{
+    if(!window.ForgeAndroidWidget||typeof window.ForgeAndroidWidget.updateLive!=='function') return;
+    if(!force && e%5!==0) return;
+    var pct=Math.min(100,Math.round((e||0)/Math.max(1,WALK.target)*100));
+    var tgtM=Math.round(WALK.target/60);
+    var st=WALK.done?'✓ OBIETTIVO':(WALK.running?('IN CORSO · '+pct+'%'):('IN PAUSA · '+pct+'%'));
+    window.ForgeAndroidWidget.updateLive('🚶 Camminata · '+walkFmt(e)+' / '+tgtM+"'", st, pct, 'sport');
+  }catch(err){}
+}
+function walkScheduleNativeAlert(remSec){
+  try{
+    if(window.ForgeAndroidWidget&&typeof window.ForgeAndroidWidget.scheduleWalkAlert==='function'&&remSec>0){
+      window.ForgeAndroidWidget.scheduleWalkAlert(Math.round(WALK.target/60), Date.now()+remSec*1000);
+    }
+  }catch(err){}
+}
+function walkCancelNativeAlert(){
+  try{
+    if(window.ForgeAndroidWidget&&typeof window.ForgeAndroidWidget.cancelWalkAlert==='function'){
+      window.ForgeAndroidWidget.cancelWalkAlert();
+    }
+  }catch(err){}
+}
 function walkTick(){
   if(!WALK.start){ clearInterval(WALK.tid); WALK.tid=null; return; }
   var e=walkElapsed(), halfNow=!WALK.half&&e>=Math.floor(WALK.target/2), doneNow=!WALK.done&&e>=WALK.target;
   if(halfNow) WALK.half=true;
-  if(doneNow){ WALK.done=true; bsBell(523,2.0,0.22); setTimeout(function(){ bsBell(784,2.2,0.2); },220); if(navigator.vibrate) navigator.vibrate([150,80,150]); }
+  if(doneNow){
+    WALK.done=true; bsBell(523,2.0,0.22); setTimeout(function(){ bsBell(784,2.2,0.2); },220); if(navigator.vibrate) navigator.vibrate([150,80,150]);
+    try{ if('Notification'in window&&Notification.permission==='granted'){ new Notification('🚶 Camminata: '+Math.round(WALK.target/60)+' minuti raggiunti!',{body:'Ottimo lavoro! Obiettivo completato su FORGE v2.'}); } }catch(err){}
+  }
   else if(halfNow){ bsBell(660,1.2,0.2); if(navigator.vibrate) navigator.vibrate([60,60,60]); }
   if(halfNow||doneNow){ walkPersist(); walkMedia(); if(state.tab==='walk') render(); }
   if(e%10===0) walkMedia();
+  walkSyncWidget(e, doneNow);
   var el=document.getElementById('walk-time'); if(el) el.textContent=walkFmt(e);
   var ar=document.getElementById('walk-arc'); if(ar){ var C=2*Math.PI*46; ar.setAttribute('stroke-dashoffset',(C*(1-Math.min(1,e/WALK.target))).toFixed(1)); }
 }
 function walkStart(min){
   unlockAudio();
   if(WALK.start&&!confirm('C\'è già una camminata in corso. Ricominciare da zero?')){ state.tab='walk'; render(); return; }
+  try{ if('Notification'in window&&Notification.permission==='default') Notification.requestPermission(); }catch(err){}
   WALK.target=(min||30)*60; WALK.start=Date.now(); WALK.pausedMs=0; WALK.pauseAt=0; WALK.half=false; WALK.done=false; WALK.running=true;
   walkPersist(); state.tab='walk'; render(); walkLoop(); walkAudioOn();
+  walkScheduleNativeAlert(WALK.target);
+  walkSyncWidget(0,true);
 }
 function walkToggle(){
   if(!WALK.start) return;
-  if(WALK.pauseAt){ WALK.pausedMs+=Date.now()-WALK.pauseAt; WALK.pauseAt=0; WALK.running=true; walkAudioOn(); }
-  else { WALK.pauseAt=Date.now(); WALK.running=false; walkAudioOff(false); walkMedia(); }
-  walkPersist(); render();
+  if(WALK.pauseAt){
+    WALK.pausedMs+=Date.now()-WALK.pauseAt; WALK.pauseAt=0; WALK.running=true; walkAudioOn();
+    if(!WALK.done) walkScheduleNativeAlert(Math.max(1, WALK.target - walkElapsed()));
+  } else {
+    WALK.pauseAt=Date.now(); WALK.running=false; walkAudioOff(false); walkMedia();
+    walkCancelNativeAlert();
+  }
+  walkPersist(); walkSyncWidget(walkElapsed(),true); render();
 }
 function walkFinish(){
   var e=walkElapsed();
@@ -1631,6 +1667,7 @@ function walkFinish(){
     saveExternalHistory();
   }
   if(WALK.tid) clearInterval(WALK.tid); WALK.tid=null; WALK.start=0; WALK.running=false; WALK.pauseAt=0;
+  walkCancelNativeAlert();
   walkPersist(); walkAudioOff(true); state.tab='home'; render();
 }
 // Riapertura dell'app (o pagina chiusa dal telefono): la camminata riprende col tempo giusto
@@ -3058,6 +3095,7 @@ function renderWorkout(){
   const accentHex=isRest?"#50dad1":isAmrap?"#e9c176":(KPhex[state.dayKey]||day.color||"#ffb693");
   const repsLabel=step.repsOverride||ex.reps||"";
   const progress=Math.round(state.stepIdx/seq.length*100);
+  try{if(window.ForgeAndroidWidget&&window.ForgeAndroidWidget.updateLive){window.ForgeAndroidWidget.updateLive('🏋️ '+(day.title||'Allenamento'),(state.stepIdx+1)+'/'+seq.length+' · '+step.name,progress,'kb');}}catch(e){}
 
   // Ring timer SVG — Zen Flow & Ritual
   let timerEl="";
@@ -11492,6 +11530,7 @@ function renderMorningWorkout(){
   var next=mrR().exercises[MR_STATE.exIdx+1];
   var remaining=MR_STATE.exDuration-MR_STATE.sec;
   var prog=Math.round(MR_STATE.exIdx/mrR().exercises.length*100);
+  try{if(window.ForgeAndroidWidget&&window.ForgeAndroidWidget.updateLive){window.ForgeAndroidWidget.updateLive((mrEve()?'🌙 Mobilità Serale':'☀️ Routine Mattutina'),(MR_STATE.exIdx+1)+'/'+mrR().exercises.length+' · '+(ex?ex.name:''),prog,'yoga');}}catch(e){}
   var r=44, circ=2*Math.PI*r;
   var pct=MR_STATE.exDuration>0?Math.max(0,remaining)/MR_STATE.exDuration:1;
   var dash=circ*pct;
@@ -14743,8 +14782,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.26";
+var APP_VERSION = "v2.27";
 var APP_CHANGELOG = [
+  {v:"v2.27", data:"29/12/2026", items:[
+    "Widget Android con barra di avanzamento live per Camminata, Allenamenti e Routine Daily",
+    "Notifica di sistema Android (AlarmManager) al raggiungimento dell'obiettivo Camminata (es. 30 minuti) anche a schermo spento",
+    "Aggiornato FORGE-v2.apk e cache Service Worker (forge-v2-27)"
+  ]},
   {v:"v2.26", data:"29/12/2026", items:[
     "Widget Android ampliato a 8 tasti rapidi su 2 righe: ▶ Follow, Cammina, Mattino, Sera, Respiro, Daily, Allenati e Oggi",
     "Aggiunti deep link diretti ?go=walk, ?go=mattino, ?go=sera e ?go=train",
