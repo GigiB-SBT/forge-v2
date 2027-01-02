@@ -7123,7 +7123,7 @@ function vcNext(cid,tipi){
   L.forEach(function(w){ var c=lmDoneList(w.id).length; if(c<bc){bc=c;best=w;} });
   return best;
 }
-function vcSetCoach(id){ state.vcCoach=id; state.vcTipo='tutti'; render(); window.scrollTo(0,0); }
+function vcSetCoach(id){ state.vcCoach=id; state.vcTipo='tutti'; state.vcDur='tutti'; state.vcLvl='tutti'; render(); window.scrollTo(0,0); }
 function vcCard(w,big){
   var n=lmDoneList(w.id).length, lc=LM_LEVEL_COL[w.level]||w.color;
   var thumb=w.ytId?'<img src="https://i.ytimg.com/vi/'+w.ytId+'/mqdefault.jpg" alt="" loading="lazy" class="w-full h-full object-cover" style="opacity:.9">':'<div class="w-full h-full flex items-center justify-center" style="background:linear-gradient(135deg,#0c1829,#162a45)"><span class="material-symbols-outlined" style="font-size:28px;color:#38bdf8">cloud_done</span></div>';
@@ -10164,7 +10164,7 @@ function renderTrain(){
     return chips+(cid==='leo'?tabLeo():tabCoach(cid));
   }
   function tabCoach(cid){
-    var c=vcCoach(cid), C=c.color, t=state.vcTipo||'tutti', L=vcList(cid), nx=vcNext(cid);
+    var c=vcCoach(cid), C=c.color, t=state.vcTipo||'tutti', d=state.vcDur||'tutti', lv=state.vcLvl||'tutti', L=vcList(cid), nx=vcNext(cid);
     var plw=c.pl?getLmById(c.pl):null;
     var h='<div class="p-4 mb-4" style="background:'+C+'0d;border-left:2px solid '+C+'">'+
       '<p class="font-label text-[9px] uppercase tracking-[0.2em] mb-1.5" style="color:'+C+'">'+c.name.toUpperCase()+(c.who?' · '+c.who.toUpperCase():'')+'</p>'+
@@ -10176,18 +10176,58 @@ function renderTrain(){
       h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-2">PROSSIMO CONSIGLIATO</p>'+vcCard(nx,true)+
         '<button onclick="startLmWorkout(\''+nx.id+'\')" class="w-full mb-5 flex items-center justify-center gap-1.5 font-headline text-base active:scale-95" style="min-height:46px;background:'+C+';color:#000"><span class="material-symbols-outlined text-lg">play_arrow</span> Inizia · '+nx.min+' min</button>';
     }
+    var DUR_BUCKETS=[
+      ['10','≤ 10\'',function(m){return m<=10;}],
+      ['15','12-15\'',function(m){return m>10&&m<=15;}],
+      ['20','18-20\'',function(m){return m>15&&m<=22;}],
+      ['30','25-35\'',function(m){return m>22&&m<=36;}],
+      ['40','40+\'',function(m){return m>36;}]
+    ];
+    var durOpts=DUR_BUCKETS.filter(function(b){return L.some(function(w){return b[2](w.min||20);});});
+    var LVL_ORDER=['Principiante','Tutti i livelli','Intermedio','Intermedio+','Avanzato','Skill'];
+    var lvlOpts=LVL_ORDER.filter(function(x){return L.some(function(w){return (w.level||'Tutti i livelli')===x;});});
     var present=VC_TIPI.filter(function(x){return L.some(function(w){return w.tipo===x[0];});});
-    if(present.length>1){
-      h+='<div class="flex flex-wrap gap-2 mb-3">'+[['tutti','Tutti',C]].concat(present).map(function(x){ var sel=t===x[0];
-        return '<button onclick="state.vcTipo=\''+x[0]+'\';render()" class="font-label text-[10px] uppercase tracking-wider px-3 py-1.5" style="'+(sel?'background:'+C+';color:#000':'border:1px solid rgba(90,65,54,0.35);color:#94a3b8')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    if(durOpts.length>1){
+      h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-1.5">DURATA</p>'+
+        '<div class="flex flex-wrap gap-1.5 mb-3">'+[['tutti','Tutte']].concat(durOpts).map(function(x){ var sel=d===x[0];
+          return '<button onclick="state.vcDur=\''+x[0]+'\';render()" class="font-label text-[10px] uppercase tracking-wider px-2.5 py-1.5 active:scale-95" style="border-radius:8px;'+(sel?'background:'+C+';color:#000;font-weight:700':'border:1px solid rgba(255,255,255,0.12);color:#94a3b8;background:#131B27')+'">'+x[1]+'</button>'; }).join('')+'</div>';
     }
-    VC_TIPI.forEach(function(x){
-      if(t!=='tutti'&&t!==x[0]) return;
-      var gl=L.filter(function(w){return w.tipo===x[0];}).sort(function(a,b){return a.min-b.min;});
-      if(!gl.length) return;
-      h+='<p class="font-label text-[11px] uppercase tracking-widest mt-4 mb-2" style="color:'+x[2]+'">'+x[1]+' · '+gl.length+'</p><div class="grid grid-cols-2 gap-2.5">'+gl.map(function(w){return vcCard(w,false);}).join('')+'</div>';
+    if(lvlOpts.length>1){
+      h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-1.5">LIVELLO</p>'+
+        '<div class="flex flex-wrap gap-1.5 mb-3">'+['tutti'].concat(lvlOpts).map(function(x){ var sel=lv===x, lc=(x==='tutti'?C:(LM_LEVEL_COL[x]||C));
+          return '<button onclick="state.vcLvl=\''+x+'\';render()" class="font-label text-[10px] uppercase tracking-wider px-2.5 py-1.5 active:scale-95" style="border-radius:8px;'+(sel?'background:'+lc+';color:#000;font-weight:700':'border:1px solid rgba(255,255,255,0.12);color:#94a3b8;background:#131B27')+'">'+(x==='tutti'?'Tutti':x)+'</button>'; }).join('')+'</div>';
+    }
+    if(present.length>1){
+      h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-1.5">TIPO</p>'+
+        '<div class="flex flex-wrap gap-1.5 mb-3">'+[['tutti','Tutti',C]].concat(present).map(function(x){ var sel=t===x[0];
+          return '<button onclick="state.vcTipo=\''+x[0]+'\';render()" class="font-label text-[10px] uppercase tracking-wider px-2.5 py-1.5 active:scale-95" style="border-radius:8px;'+(sel?'background:'+C+';color:#000;font-weight:700':'border:1px solid rgba(255,255,255,0.12);color:#94a3b8;background:#131B27')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    }
+    var durFn=(DUR_BUCKETS.filter(function(b){return b[0]===d;})[0]||[])[2];
+    var LF=L.filter(function(w){
+      if(t!=='tutti'&&w.tipo!==t) return false;
+      if(durFn&&!durFn(w.min||20)) return false;
+      if(lv!=='tutti'&&(w.level||'Tutti i livelli')!==lv) return false;
+      return true;
     });
-    if(plw&&t==='tutti'){
+    var hasF=(t!=='tutti'||d!=='tutti'||lv!=='tutti');
+    if(hasF){
+      h+='<div class="flex items-center justify-between mb-2 px-0.5"><p class="font-label text-[11px] text-gray-400">Mostrati <span class="text-white font-semibold">'+LF.length+'</span> di '+L.length+' video</p>'+
+        '<button onclick="state.vcTipo=\'tutti\';state.vcDur=\'tutti\';state.vcLvl=\'tutti\';render()" class="font-label text-[11px] underline" style="color:'+C+'">Reset filtri</button></div>';
+    }
+    if(!LF.length){
+      h+='<div class="p-5 text-center my-3" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.08)">'+
+        '<p class="font-label text-xs text-gray-400 mb-3">Nessun video corrisponde ai filtri selezionati.</p>'+
+        '<button onclick="state.vcTipo=\'tutti\';state.vcDur=\'tutti\';state.vcLvl=\'tutti\';render()" class="font-label text-[11px] uppercase tracking-wider px-4 py-2 active:scale-95" style="border-radius:99px;background:'+C+';color:#000;font-weight:700">Mostra tutti</button>'+
+      '</div>';
+    } else {
+      VC_TIPI.forEach(function(x){
+        if(t!=='tutti'&&t!==x[0]) return;
+        var gl=LF.filter(function(w){return w.tipo===x[0];}).sort(function(a,b){return (a.min||20)-(b.min||20);});
+        if(!gl.length) return;
+        h+='<p class="font-label text-[11px] uppercase tracking-widest mt-4 mb-2" style="color:'+x[2]+'">'+x[1]+' · '+gl.length+'</p><div class="grid grid-cols-2 gap-2.5">'+gl.map(function(w){return vcCard(w,false);}).join('')+'</div>';
+      });
+    }
+    if(plw&&t==='tutti'&&d==='tutti'&&lv==='tutti'){
       var pn=lmDoneList(plw.id).length;
       h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mt-5 mb-2">PLAYLIST COMPLETA</p>'+
         '<div onclick="openLmDetail(\''+plw.id+'\')" class="flex items-center gap-3 p-4 mb-2 bg-surface-container ghost-border cursor-pointer active:bg-surface-container-high" style="border-left:2px solid '+C+'">'+
@@ -10202,7 +10242,7 @@ function renderTrain(){
   }
   function tabLeo(){
     var G='#22c55e';
-    var f=state.lmFilter||'tutti';
+    var f=state.lmFilter||'tutti', lv=state.lmLevel||'tutti';
     function card(w,big){
       var n=lmDoneList(w.id).length, lc=LM_LEVEL_COL[w.level]||G;
       return '<div onclick="openLmDetail(\''+w.id+'\')" class="flex items-stretch gap-3 mb-2 bg-surface-container ghost-border cursor-pointer active:bg-surface-container-high" style="border-left:2px solid '+lc+'">'+
@@ -10244,27 +10284,36 @@ function renderTrain(){
       '</div>';
     });
     h+='</div>';
-    // filtri per tempo
+    // filtri per tempo e livello
     var F=[['tutti','Tutti'],['12','≤ 12 min'],['20','15-20 min'],['30','25-35 min'],['40','40+ min'],['skill','Skill']];
-    h+='<div class="flex flex-wrap gap-2 mb-3">'+F.map(function(x){ var on=f===x[0];
-      return '<button onclick="lmSetFilter(\''+x[0]+'\')" class="font-label text-[10px] uppercase tracking-wider px-3 py-1.5" style="'+(on?'background:'+G+';color:#000':'border:1px solid rgba(90,65,54,0.35);color:#94a3b8')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-1.5">DURATA</p>'+
+      '<div class="flex flex-wrap gap-1.5 mb-3">'+F.map(function(x){ var on=f===x[0];
+      return '<button onclick="lmSetFilter(\''+x[0]+'\')" class="font-label text-[10px] uppercase tracking-wider px-2.5 py-1.5 active:scale-95" style="border-radius:8px;'+(on?'background:'+G+';color:#000;font-weight:700':'border:1px solid rgba(255,255,255,0.12);color:#94a3b8;background:#131B27')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    var LV=[['tutti','Tutti'],['Principiante','Principiante'],['Intermedio','Intermedio'],['Avanzato','Avanzato'],['Skill','Skill']];
+    h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-1.5">LIVELLO</p>'+
+      '<div class="flex flex-wrap gap-1.5 mb-3">'+LV.map(function(x){ var on=lv===x[0], lc=x[0]==='tutti'?G:(LM_LEVEL_COL[x[0]]||G);
+      return '<button onclick="state.lmLevel=\''+x[0]+'\';render()" class="font-label text-[10px] uppercase tracking-wider px-2.5 py-1.5 active:scale-95" style="border-radius:8px;'+(on?'background:'+lc+';color:#000;font-weight:700':'border:1px solid rgba(255,255,255,0.12);color:#94a3b8;background:#131B27')+'">'+x[1]+'</button>'; }).join('')+'</div>';
+    var GR=[['Principiante',['Principiante','Tutti i livelli']],['Intermedio',['Intermedio','Intermedio+']],['Avanzato',['Avanzato']],['Skill',['Skill']]];
     var list=yt.filter(function(w){
       var sk=w.level==='Skill';
-      if(f==='12') return w.min<=12&&!sk;
-      if(f==='20') return w.min>12&&w.min<=22&&!sk;
-      if(f==='30') return w.min>22&&w.min<=36&&!sk;
-      if(f==='40') return w.min>36&&!sk;
-      if(f==='skill') return sk;
+      if(f==='12'&&!(w.min<=12&&!sk)) return false;
+      if(f==='20'&&!(w.min>12&&w.min<=22&&!sk)) return false;
+      if(f==='30'&&!(w.min>22&&w.min<=36&&!sk)) return false;
+      if(f==='40'&&!(w.min>36&&!sk)) return false;
+      if(f==='skill'&&!sk) return false;
+      if(lv!=='tutti'){
+        var grp=GR.filter(function(g){return g[0]===lv;})[0];
+        if(grp&&grp[1].indexOf(w.level)<0) return false;
+      }
       return true; });
     h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mb-2">DAL CANALE YOUTUBE · '+list.length+' VIDEO</p>';
-    var GR=[['Principiante',['Principiante','Tutti i livelli']],['Intermedio',['Intermedio','Intermedio+']],['Avanzato',['Avanzato']],['Skill',['Skill']]];
     GR.forEach(function(g){
       var gl=list.filter(function(w){return g[1].indexOf(w.level)>=0;}).sort(function(a,b){return a.min-b.min;});
       if(!gl.length) return;
       h+='<p class="font-label text-[10px] uppercase tracking-widest mt-3 mb-2" style="color:'+(LM_LEVEL_COL[g[0]]||G)+'">'+g[0]+' · '+gl.length+'</p>';
       h+=gl.map(function(w){return vcCard(w,false);}).join('');
     });
-    if(pl&&f==='tutti'){
+    if(pl&&f==='tutti'&&lv==='tutti'){
       var pn=lmDoneList(pl.id).length;
       h+='<p class="font-label text-[9px] uppercase tracking-[0.2em] text-gray-500 mt-5 mb-2">PLAYLIST COMPLETA</p>'+
         '<div onclick="openLmDetail(\''+pl.id+'\')" class="flex items-center gap-3 p-4 mb-2 bg-surface-container ghost-border cursor-pointer active:bg-surface-container-high" style="border-left:2px solid '+G+'">'+
@@ -14146,7 +14195,7 @@ var SM_GOALS = [
 ];
 
 var SM_SOURCES = [
-  {id:'drive', label:'Google Drive',   color:'#38bdf8', hint:'I tuoi video personali'},
+  {id:'drive', label:'Google Drive',   color:'#38bdf8', hint:'LeoMoves 20\' (Google Drive)'},
   {id:'leo',   label:'LeoMoves',       color:'#22c55e', hint:'Corpo libero & Flow'},
   {id:'ls',    label:'Lebe Stark',     color:'#fb923c', hint:'Kettlebell follow-along'},
   {id:'jt',    label:'Juice & Toya',   color:'#f43f5e', hint:'KB forza & HIIT'},
@@ -14252,13 +14301,14 @@ function smCandidatesForSource(srcId, targetMin, goal, excludeIds, isDeload){
   return scored.map(function(x){ return x.item; });
 }
 
-function smBuildWeek(weekIdx, prevUsed){
+function smBuildWeek(weekIdx, prevUsed, weekSlots){
   var isDeload = (weekIdx === (SM_STATE.weeks-1) && SM_STATE.weeks>=4);
   var targetMin = SM_STATE.targetMin + (weekIdx===2 ? 5 : 0);
   var pool = [];
   var used = prevUsed ? prevUsed.slice() : [];
-  Object.keys(SM_STATE.slots||{}).forEach(function(srcId){
-    var count = +SM_STATE.slots[srcId]||0;
+  var slotsMap = weekSlots || SM_STATE.slots || {};
+  Object.keys(slotsMap).forEach(function(srcId){
+    var count = +slotsMap[srcId]||0;
     for(var c=0;c<count;c++){
       var cands = smCandidatesForSource(srcId, targetMin, SM_STATE.goal, used, isDeload);
       if(cands.length){
@@ -14290,6 +14340,18 @@ function smBuildWeek(weekIdx, prevUsed){
     var pos = idxs.indexOf(d);
     if(pos>=0){
       var it = ordered[pos];
+      if(!it){
+        weekDays.push({
+          giorno: SM_DAYS_IT[d],
+          label: 'Riposo / recupero attivo',
+          workout: 'Riposo',
+          intensita: 'Recupero',
+          motivo: 'Camminata leggera o mobilità serale',
+          _isRest: true,
+          color: '#64748b'
+        });
+        continue;
+      }
       var intenLbl = it.intensity===3?'Alta':it.intensity===1?'Leggera':'Media';
       weekDays.push(Object.assign({}, it, {
         giorno: SM_DAYS_IT[d],
@@ -14315,8 +14377,35 @@ function smBuildWeek(weekIdx, prevUsed){
 function smGenerateLocal(skipRender){
   var weeks = [];
   var used = [];
-  for(var w=0; w<(SM_STATE.weeks||4); w++){
-    var built = smBuildWeek(w, used);
+  var nWeeks = SM_STATE.weeks || 4;
+  var daysPerWeek = (Array.isArray(SM_STATE.selectedDays) && SM_STATE.selectedDays.length) ? SM_STATE.selectedDays.length : 4;
+  var expanded = [];
+  var rem = Object.assign({}, SM_STATE.slots||{});
+  var added = true;
+  while(added){
+    added = false;
+    SM_SOURCES.forEach(function(s){
+      if((+rem[s.id]||0) > 0){
+        expanded.push(s.id);
+        rem[s.id] = (+rem[s.id]||0) - 1;
+        added = true;
+      }
+    });
+  }
+  if(!expanded.length) expanded = ['leo'];
+  var useRotation = expanded.length !== daysPerWeek;
+  var cursor = 0;
+  for(var w=0; w<nWeeks; w++){
+    var wSlots = null;
+    if(useRotation){
+      wSlots = {};
+      for(var k=0; k<daysPerWeek; k++){
+        var src = expanded[cursor % expanded.length];
+        wSlots[src] = (wSlots[src]||0) + 1;
+        cursor++;
+      }
+    }
+    var built = smBuildWeek(w, used, wSlots);
     weeks.push(built);
     used = built.used;
     if(used.length > 18) used = used.slice(-8);
@@ -14462,6 +14551,11 @@ function smActivatePlan(silent){
 function smSetGoal(id){ SM_STATE.goal = id; smGenerateLocal(); }
 function smSetMin(v){ SM_STATE.targetMin = +v || 20; smGenerateLocal(); }
 function smSetWeek(i){ SM_STATE.activeWeek = i; smSave(); render(); }
+function smSetWeeks(n){
+  SM_STATE.weeks = Math.max(1, Math.min(8, +n||4));
+  SM_STATE.activeWeek = Math.min(SM_STATE.activeWeek||0, SM_STATE.weeks-1);
+  smGenerateLocal();
+}
 function smToggleDay(di){
   if(!Array.isArray(SM_STATE.selectedDays)) SM_STATE.selectedDays = [1,3,5,6];
   var idx = SM_STATE.selectedDays.indexOf(di);
@@ -14472,7 +14566,9 @@ function smToggleDay(di){
     SM_STATE.selectedDays.push(di);
     SM_STATE.selectedDays.sort(function(a,b){return a-b;});
   }
-  smRebalanceSlotsToDays();
+  var maxTotal = SM_STATE.selectedDays.length * (SM_STATE.weeks||4);
+  if(smSlotSum()===0 || smSlotSum()>maxTotal) smRebalanceSlotsToDays();
+  SM_STATE.days = SM_STATE.selectedDays.length;
   smGenerateLocal();
 }
 function smOpenDay(weekIdx, dayIdx){
@@ -14523,15 +14619,17 @@ function smRebalanceSlotsToDays(){
 }
 function smAdjSlot(srcId, delta){
   var maxDays = (SM_STATE.selectedDays||[]).length || 4;
+  var weeks = SM_STATE.weeks || 4;
+  var maxTotal = maxDays * weeks;
   var cur = +SM_STATE.slots[srcId]||0;
-  var next = Math.max(0, Math.min(7, cur + delta));
+  var next = Math.max(0, Math.min(maxTotal, cur + delta));
   if(next===cur) return;
-  if(delta>0 && smSlotSum()>=maxDays){
-    showToast('Hai '+maxDays+' giorni selezionati sopra: aggiungi prima un giorno','err',2400);
+  if(delta>0 && smSlotSum()>=maxTotal){
+    showToast('Massimo '+maxTotal+' allenamenti su '+weeks+' settimane ('+maxDays+' gg/sett)','err',2400);
     return;
   }
   SM_STATE.slots[srcId] = next;
-  SM_STATE.days = smSlotSum();
+  SM_STATE.days = maxDays;
   smGenerateLocal();
 }
 function smApplyPreset(pid){
@@ -14617,7 +14715,8 @@ function openSmartBuilder(){
     var pd = (FORGE_PROFILE && FORGE_PROFILE.trainingDays) || [2,4,6,0];
     SM_STATE.selectedDays = pd.map(function(j){ return (j+6)%7; }).sort(function(a,b){return a-b;});
   }
-  if(smSlotSum() !== SM_STATE.selectedDays.length){
+  var maxTotal = SM_STATE.selectedDays.length * (SM_STATE.weeks||4);
+  if(smSlotSum()===0 || smSlotSum()>maxTotal){
     smRebalanceSlotsToDays();
     smGenerateLocal(true);
   } else if(!SM_STATE.planWeeks){
@@ -14717,27 +14816,40 @@ function renderSmartBuilder(){
       '</div>'+
 
       '<div class="grid grid-cols-2 gap-3 p-4 mb-4" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
-        '<div><p class="font-label text-[11px] text-gray-400">Frequenza</p><p class="font-headline text-2xl leading-tight mt-0.5">'+smSlotSum()+' <span class="font-label text-xs text-gray-400">gg / sett</span></p></div>'+
+        '<div><p class="font-label text-[11px] text-gray-400">Frequenza</p><p class="font-headline text-2xl leading-tight mt-0.5">'+((SM_STATE.selectedDays||[]).length||4)+' <span class="font-label text-xs text-gray-400">gg / sett</span></p></div>'+
         '<div><div class="flex justify-between items-baseline"><p class="font-label text-[11px] text-gray-400">Durata media</p><p class="font-headline text-lg" style="color:#c8f169">'+SM_STATE.targetMin+'\'</p></div>'+
           '<input type="range" min="10" max="40" step="5" value="'+SM_STATE.targetMin+'" oninput="smSetMin(this.value)" class="w-full mt-2 accent-lime-400"/></div>'+
-      '</div>'+
-
-      '<div class="p-4 mb-4" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
-        '<div class="flex items-center justify-between mb-3"><p class="font-headline text-base">Mix Coach & Programmi</p><span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+smSlotSum()+' / '+((SM_STATE.selectedDays||[]).length||4)+' gg</span></div>'+
-        '<div class="space-y-2.5">'+
-        SM_SOURCES.map(function(s){
-          var cnt = +SM_STATE.slots[s.id]||0;
-          return '<div class="flex items-center gap-2.5">'+
-            '<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:'+s.color+'"></span>'+
-            '<div class="flex-1 min-w-0"><p class="font-label text-[13px] text-gray-200 leading-tight">'+s.label+'</p><p class="font-label text-[11px] text-gray-500">'+s.hint+'</p></div>'+
-            '<div class="flex items-center gap-2">'+
-              '<button onclick="smAdjSlot(\''+s.id+'\',-1)" class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-lg" style="background:rgba(255,255,255,0.06);color:#e1e2e7">−</button>'+
-              '<span class="font-headline text-base w-8 text-center" style="color:'+(cnt?s.color:'#64748b')+'">'+cnt+'</span>'+
-              '<button onclick="smAdjSlot(\''+s.id+'\',1)" class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-lg" style="background:rgba(255,255,255,0.06);color:#e1e2e7">+</button>'+
-            '</div></div>';
-        }).join('')+
+        '<div class="col-span-2 pt-2 mt-1" style="border-top:1px solid rgba(255,255,255,0.06)">'+
+          '<div class="flex items-center justify-between gap-2">'+
+            '<p class="font-label text-[11px] text-gray-400">Durata programma</p>'+
+            '<div class="flex gap-1.5">'+[2,3,4,6].map(function(wn){ var on=(SM_STATE.weeks||4)===wn;
+              return '<button onclick="smSetWeeks('+wn+')" class="px-2.5 py-1 font-label text-[11px] active:scale-95" style="border-radius:8px;border:1px solid '+(on?'#a78bfa':'rgba(255,255,255,0.12)')+';background:'+(on?'rgba(167,139,250,0.2)':'rgba(255,255,255,0.04)')+';color:'+(on?'#e9d5ff':'#9aa3b2')+';font-weight:'+(on?700:500)+'">'+wn+' sett</button>';
+            }).join('')+'</div>'+
+          '</div>'+
         '</div>'+
       '</div>'+
+
+      (function(){
+        var dpw = (SM_STATE.selectedDays||[]).length||4, nw = SM_STATE.weeks||4, totS = smSlotSum(), maxS = dpw*nw;
+        var badge = totS<=dpw ? (totS+' / '+dpw+' gg/sett') : (totS+' / '+maxS+' · rotazione '+nw+' sett.');
+        return '<div class="p-4 mb-4" style="border-radius:14px;background:#131B27;border:1px solid rgba(255,255,255,0.07)">'+
+          '<div class="flex items-center justify-between mb-1"><p class="font-headline text-base">Mix Coach & Programmi</p><span class="font-label text-[11px] px-2 py-0.5" style="border-radius:99px;background:rgba(167,139,250,0.14);color:#a78bfa">'+badge+'</span></div>'+
+          '<p class="font-label text-[11px] text-gray-500 mb-3">Scegli quanti allenamenti vuoi (fino a '+maxS+' su '+nw+' sett.): l\'AI li ruota su tutte le settimane.</p>'+
+          '<div class="space-y-2.5">'+
+          SM_SOURCES.map(function(s){
+            var cnt = +SM_STATE.slots[s.id]||0;
+            return '<div class="flex items-center gap-2.5">'+
+              '<span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:'+s.color+'"></span>'+
+              '<div class="flex-1 min-w-0"><p class="font-label text-[13px] text-gray-200 leading-tight">'+s.label+'</p><p class="font-label text-[11px] text-gray-500">'+s.hint+'</p></div>'+
+              '<div class="flex items-center gap-2">'+
+                '<button onclick="smAdjSlot(\''+s.id+'\',-1)" class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-lg" style="background:rgba(255,255,255,0.06);color:#e1e2e7">−</button>'+
+                '<span class="font-headline text-base w-8 text-center" style="color:'+(cnt?s.color:'#64748b')+'">'+cnt+'</span>'+
+                '<button onclick="smAdjSlot(\''+s.id+'\',1)" class="w-8 h-8 rounded-full flex items-center justify-center font-headline text-lg" style="background:rgba(255,255,255,0.06);color:#e1e2e7">+</button>'+
+              '</div></div>';
+          }).join('')+
+          '</div>'+
+        '</div>';
+      })()+
 
       '<div class="flex items-center justify-between mb-2">'+
         '<p class="font-label text-[11px] uppercase tracking-widest text-gray-400">Anteprima Settimana</p>'+
@@ -14782,8 +14894,13 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.27";
+var APP_VERSION = "v2.28";
 var APP_CHANGELOG = [
+  {v:"v2.28", data:"02/01/2027", items:[
+    "Filtri per Durata e Livello estesi a tutti i Coach Follow Along (Strength Side, smoov, Tom Merrick, Lebe Stark, Juice & Toya, Altri) oltre a LeoMoves",
+    "Piano Mix AI multi-settimana potenziato: seleziona durata programma (2-6 settimane) e fino a giorni × settimane allenamenti con rotazione automatica tra tutti i coach e video Google Drive (LeoMoves 20')",
+    "Aggiornato FORGE-v2.apk e cache Service Worker (forge-v2-28)"
+  ]},
   {v:"v2.27", data:"29/12/2026", items:[
     "Widget Android con barra di avanzamento live per Camminata, Allenamenti e Routine Daily",
     "Notifica di sistema Android (AlarmManager) al raggiungimento dell'obiettivo Camminata (es. 30 minuti) anche a schermo spento",
