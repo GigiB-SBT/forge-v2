@@ -3046,7 +3046,7 @@ function renderHome(){
   }).join('')+'</div>';
 
   try{
-    if(window.ForgeAndroidWidget && typeof window.ForgeAndroidWidget.update==='function'){
+    if(window.ForgeAndroidWidget){
       var wTitle = trained ? ('✓ '+trained.label) : (isRest ? 'Giorno di recupero' : (sug&&sug.title ? sug.title : 'Pronto'));
       var wWeek = (wk.n||0)+'/'+(wk.planned||4)+' gg · '+(wk.mins||0)+'\'';
       var wBg = 'kb';
@@ -3055,7 +3055,13 @@ function renderHome(){
       else if(/push|body|corda|salto/i.test(wTitle)) wBg='bw';
       else if(/wing|foil|sport/i.test(wTitle)) wBg='sport';
       else if(/follow|leo|drive/i.test(wTitle)) wBg='follow';
-      window.ForgeAndroidWidget.update(String(wTitle), String(wWeek), String(streak||0), wBg);
+      var wDots = [0,1,2,3,4,5,6].map(function(i){ return (wk.days&&wk.days[i])?'1':'0'; }).join('');
+      var wRingPct = (wk.planned>0) ? Math.min(100, Math.round((wk.n||0)/wk.planned*100)) : 0;
+      if(typeof window.ForgeAndroidWidget.updateBento==='function'){
+        window.ForgeAndroidWidget.updateBento(String(wTitle), String(wWeek), String(streak||0), wBg, wRingPct, wDots);
+      } else if(typeof window.ForgeAndroidWidget.update==='function'){
+        window.ForgeAndroidWidget.update(String(wTitle), String(wWeek), String(streak||0), wBg);
+      }
     }
   }catch(e){}
 
@@ -14894,8 +14900,12 @@ function renderSmartBuilder(){
 // ══════════════════════════════════════════════════════════════════
 // VERSIONE & CHANGELOG
 // ══════════════════════════════════════════════════════════════════
-var APP_VERSION = "v2.28";
+var APP_VERSION = "v2.29";
 var APP_CHANGELOG = [
+  {v:"v2.29", data:"02/01/2027", items:[
+    "Nuovo Widget Android «Bento Cockpit» (Opzione A): Hero card fotografica con anello di progresso circolare, tasto Play lime, tile Cammina con avanzamento live, Mattino/Sera, Respiro/Daily/Allenati e pallini streak 7 giorni (L–D)",
+    "Aggiornato FORGE-v2.apk e cache Service Worker (forge-v2-29)"
+  ]},
   {v:"v2.28", data:"02/01/2027", items:[
     "Filtri per Durata e Livello estesi a tutti i Coach Follow Along (Strength Side, smoov, Tom Merrick, Lebe Stark, Juice & Toya, Altri) oltre a LeoMoves",
     "Piano Mix AI multi-settimana potenziato: seleziona durata programma (2-6 settimane) e fino a giorni × settimane allenamenti con rotazione automatica tra tutti i coach e video Google Drive (LeoMoves 20')",

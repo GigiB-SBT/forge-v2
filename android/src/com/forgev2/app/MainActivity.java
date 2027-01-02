@@ -133,12 +133,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void update(final String title, final String week, final String streak, final String bgType) {
-            saveAndRefresh(title, week, streak, bgType, -1);
+            saveAndRefresh(title, week, streak, bgType, -1, -1, null);
+        }
+
+        @JavascriptInterface
+        public void updateBento(final String title, final String week, final String streak, final String bgType, final int ringPct, final String weekDots) {
+            saveAndRefresh(title, week, streak, bgType, -1, Math.max(0, Math.min(100, ringPct)), weekDots);
         }
 
         @JavascriptInterface
         public void updateLive(final String title, final String status, final int progress, final String bgType) {
-            saveAndRefresh(title, status, "0", bgType, Math.max(0, Math.min(100, progress)));
+            saveAndRefresh(title, status, "0", bgType, Math.max(0, Math.min(100, progress)), -1, null);
         }
 
         @JavascriptInterface
@@ -165,15 +170,17 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {}
         }
 
-        private void saveAndRefresh(String title, String week, String streak, String bgType, int progress) {
+        private void saveAndRefresh(String title, String week, String streak, String bgType, int progress, int ringPct, String weekDots) {
             SharedPreferences prefs = getSharedPreferences("forge_widget", MODE_PRIVATE);
-            prefs.edit()
+            SharedPreferences.Editor ed = prefs.edit()
                 .putString("title", title != null ? title : "Pronto")
                 .putString("week", week != null ? week : "0/4 gg")
                 .putString("streak", streak != null ? streak : "0")
                 .putString("bgType", bgType != null ? bgType : "kb")
-                .putInt("progress", progress)
-                .apply();
+                .putInt("progress", progress);
+            if (ringPct >= 0) ed.putInt("ringPct", ringPct);
+            if (weekDots != null && weekDots.length() == 7) ed.putString("weekDots", weekDots);
+            ed.apply();
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {

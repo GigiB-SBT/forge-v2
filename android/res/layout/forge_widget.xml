@@ -1,191 +1,320 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bento_bg"
+    android:orientation="vertical"
+    android:padding="9dp">
 
-    <ImageView
-        android:id="@+id/widget_bg_img"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:scaleType="fitXY"
-        android:src="@drawable/widget_cover_kb" />
-
+    <!-- TOP BENTO GRID: Left Hero Card + Right Quick Tiles -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal">
+
+        <!-- LEFT HERO CARD (Photo + Circular Ring + Play CTA) -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.18"
+            android:background="@drawable/widget_bento_tile"
+            android:clipToOutline="true">
+
+            <ImageView
+                android:id="@+id/widget_bg_img"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:src="@drawable/widget_cover_kb" />
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_bento_hero_overlay"
+                android:padding="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="FORGE v2"
+                        android:textColor="#C8F169"
+                        android:textSize="9sp"
+                        android:textStyle="bold"
+                        android:letterSpacing="0.14" />
+
+                    <TextView
+                        android:id="@+id/widget_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:maxLines="2"
+                        android:ellipsize="end"
+                        android:text="Pronto per allenarti"
+                        android:textColor="#F8FAFC"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:shadowColor="#CC000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="3" />
+
+                    <ProgressBar
+                        android:id="@+id/widget_progress"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="3dp"
+                        android:layout_marginTop="4dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressDrawable="@drawable/widget_progress"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <!-- Circular Progress Ring -->
+                        <FrameLayout
+                            android:layout_width="46dp"
+                            android:layout_height="46dp">
+
+                            <ImageView
+                                android:id="@+id/widget_ring_img"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:scaleType="fitCenter" />
+
+                            <TextView
+                                android:id="@+id/widget_ring_pct"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:gravity="center"
+                                android:text="0%"
+                                android:textColor="#F8FAFC"
+                                android:textSize="10sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:id="@+id/widget_week"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:layout_marginStart="6dp"
+                            android:layout_marginBottom="4dp"
+                            android:maxLines="2"
+                            android:ellipsize="end"
+                            android:text="0/4 gg\n0 min"
+                            android:textColor="#CBD5E1"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/btn_follow"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:background="@drawable/widget_play_circle"
+                            android:gravity="center"
+                            android:text="▶"
+                            android:textColor="#0A0E14"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+            </FrameLayout>
+        </FrameLayout>
+
+        <!-- RIGHT BENTO COLUMN: Cammina + Mattino/Sera -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:orientation="vertical">
+
+            <!-- Cammina Tile -->
+            <LinearLayout
+                android:id="@+id/btn_walk"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/widget_bento_tile"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="6dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="🚶 Cammina"
+                    android:textColor="#81C784"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_walk_sub"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="30 min · Alert"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <!-- Mattino & Sera Split Tiles -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_mattino"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/widget_bento_tile"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text="☀️\nMattino"
+                    android:textColor="#F5B971"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/btn_sera"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/widget_bento_tile"
+                    android:gravity="center"
+                    android:lineSpacingExtra="2dp"
+                    android:text="🌙\nSera"
+                    android:textColor="#A78BFA"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- BOTTOM BENTO ROW 1: Respiro, Daily, Allenati -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="34dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/btn_respiro"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/widget_bento_tile"
+            android:gravity="center"
+            android:text="🌬️ Respiro"
+            android:textColor="#38BDF8"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_daily"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/widget_bento_tile"
+            android:gravity="center"
+            android:text="📅 Daily"
+            android:textColor="#C4B5FD"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_train"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_bento_tile"
+            android:gravity="center"
+            android:text="🏋️ Allenati"
+            android:textColor="#FFB693"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- BOTTOM BENTO ROW 2: 7-Day Weekly Dots + Oggi CTA -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:orientation="horizontal">
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="2.1"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/widget_bento_tile"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="FORGE v2"
-                android:textColor="#C8F169"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:letterSpacing="0.12" />
-
-            <TextView
-                android:id="@+id/widget_week"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="0/4 gg · 0'"
-                android:textColor="#7DD3FC"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="L" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_0" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="M" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_1" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="M" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_2" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="G" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_3" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="V" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_4" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="S" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_5" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="D" android:textColor="#64748B" android:textSize="8sp" android:textStyle="bold" />
+                <ImageView android:id="@+id/dot_6" android:layout_width="7dp" android:layout_height="7dp" android:layout_marginTop="2dp" android:src="@drawable/widget_dot_off" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
+            android:id="@+id/btn_oggi"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:maxLines="1"
-            android:ellipsize="end"
-            android:text="Pronto per allenarti"
+            android:background="@drawable/widget_bento_tile"
+            android:gravity="center"
+            android:text="Oggi ›"
             android:textColor="#F8FAFC"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:shadowColor="#CC000000"
-            android:shadowDx="0"
-            android:shadowDy="2"
-            android:shadowRadius="4" />
-
-        <ProgressBar
-            android:id="@+id/widget_progress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="4dp"
-            android:layout_marginBottom="7dp"
-            android:max="100"
-            android:progress="0"
-            android:progressDrawable="@drawable/widget_progress"
-            android:visibility="gone" />
-
-        <!-- Row 1: Follow, Cammina, Mattino, Sera -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:layout_marginBottom="5dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btn_follow"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="▶ Follow"
-                android:textColor="#C8F169"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_walk"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Cammina"
-                android:textColor="#81C784"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_mattino"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Mattino"
-                android:textColor="#F5B971"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_sera"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Sera"
-                android:textColor="#A78BFA"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Row 2: Respiro, Daily, Allenati, Oggi -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="36dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/btn_respiro"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Respiro"
-                android:textColor="#38BDF8"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_daily"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Daily"
-                android:textColor="#C4B5FD"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_train"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:layout_marginEnd="5dp"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Allenati"
-                android:textColor="#FFB693"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/btn_oggi"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:background="@drawable/widget_btn"
-                android:gravity="center"
-                android:text="Oggi"
-                android:textColor="#F8FAFC"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </LinearLayout>
-</FrameLayout>
+</LinearLayout>
